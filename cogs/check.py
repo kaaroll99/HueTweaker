@@ -65,8 +65,9 @@ class CheckCog(BaseCog):
                     # The /set flow: preview with Accept/Cancel, free-use limit, history and Undo.
                     await set_cog._apply_color(button_interaction, "set", hex_value, None)
 
+            shown = (int(output_color['Hex'].lstrip('#'), 16), None, None)
             view = CheckLayout(messages=self.msg, description=description, image=image_url, elements=elements,
-                               on_set=on_set)
+                               on_set=on_set, tip=await self.random_tip(interaction, "check", shown))
             await interaction.followup.send(view=view, file=file, ephemeral=True)
 
         except MentionedUserHasNoColor:

@@ -22,6 +22,7 @@
 * [favorites list](commands/favorites-list.md)
 * [check](commands/check.md)
 * [colors](commands/colors.md)
+* [find](commands/find.md)
 * [help](commands/help.md)
 
 ## Admin commands

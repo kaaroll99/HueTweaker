@@ -23,6 +23,32 @@ Discord treats pure black `#000000` as "no color", so HueTweaker sets `#000001` 
 
 `random` and `@user` don't work in [`/setup select`](../commands/setup-select.md). Copying only works when the other user has a HueTweaker color. All presets are listed in [`/colors`](../commands/colors.md) → **Gradients**.
 
+## Spanish and Portuguese names
+
+[`/find`](../commands/find.md) also understands color names in **Spanish** and **Portuguese** (Brazilian and European). Every CSS color below has a name in both languages. Accents, case and spaces don't matter.
+
+| Color | Español | Português | HEX |
+| --- | --- | --- | --- |
+| Red | `rojo` | `vermelho` | `#FF0000` |
+| Orange | `naranja` | `laranja` | `#FFA500` |
+| Yellow | `amarillo` | `amarelo` | `#FFFF00` |
+| Green | `verde` | `verde` | `#008000` |
+| Blue | `azul` | `azul` | `#0000FF` |
+| Purple | `morado`, `púrpura` | `roxo`, `púrpura` | `#800080` |
+| Pink | `rosa` | `rosa` | `#FFC0CB` |
+| Brown | `marrón`, `café` | `marrom`, `castanho` | `#A52A2A` |
+| Black | `negro` | `preto` | `#000000` |
+| White | `blanco` | `branco` | `#FFFFFF` |
+| Gray | `gris` | `cinza`, `cinzento` | `#808080` |
+| Gold | `dorado`, `oro` | `dourado`, `ouro` | `#FFD700` |
+| Silver | `plata`, `plateado` | `prata`, `prateado` | `#C0C0C0` |
+
+Shades work too, e.g. `/find rojo oscuro`, `/find azul marinho` or `/find rosa pastel`.
+
+{% hint style="warning" %}
+These names work only in `/find`. Other commands, such as [`/set`](../commands/set.md), take English CSS names or one of the other [formats](#color-formats).
+{% endhint %}
+
 ## CSS color names
 
 Both spellings work for grays: `gray` / `grey`, `darkgray` / `darkgrey`, and so on.

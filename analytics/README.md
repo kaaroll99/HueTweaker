@@ -18,7 +18,7 @@ One row per event:
 | --- | --- |
 | `timestamp` | UTC, `2026-09-01T20:04:16` |
 | `event` | `command`, `color`, `blocked` or `guild` |
-| `name` | command (`set`, `favorites add`), source of the change (`set`, `gradient`, `select`, `favorites`, `history`, `match`, `force set`), or for `guild`: `join` / `leave` |
+| `name` | command (`set`, `favorites add`), source of the change (`set`, `gradient`, `select`, `favorites`, `history`, `match`, `harmony`, `suggest`, `colors`, `find`, `holographic`, `force set`), or for `guild`: `join` / `leave` |
 | `guild_id` | server id |
 | `user` | salted SHA-256 of the user id (12 characters); the id itself is never stored. Empty for `guild`. |
 | `value` | `color`: the style (`ff0000`, `ff5f6d+ffc371`, `a9c9ff+ffbbec+ffc3a0`); `blocked`: `set_limit`, `vote_required` or `gradient_unsupported`; `guild`: `key=value` pairs joined by `;` (below) |

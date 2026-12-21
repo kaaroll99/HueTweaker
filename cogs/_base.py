@@ -1,11 +1,12 @@
 import logging
+import random
 from datetime import datetime, timedelta
 
 import discord
 from discord import app_commands
 from discord.ext import commands
 
-from utils.color_format import color_presets
+from utils.color_format import Colors, color_presets
 from views.cooldown import CooldownLayout
 from views.global_view import GlobalLayout, error_description
 
@@ -20,6 +21,27 @@ def preset_choices(current: str) -> list[app_commands.Choice[str]]:
         for name, _ in color_presets().values()
         if typed in name.lower()
     ][:25]
+
+
+# Commands that the ``tip_*`` messages mention, e.g. "favorites add" is ``{favorites_add}`` there.
+TIP_COMMANDS = ("set", "gradient", "holographic", "match", "harmony", "find", "favorites add", "history", "colors", "check")
+
+
+def tip_pool(source: str, colors: Colors | None, gradients: bool) -> list[str]:
+    """Return the ``tip_<key>`` keys to draw from; a key listed twice is twice as likely.
+
+    ``source`` is the command in use, which gets no tip about itself. ``colors`` is the style just
+    set or shown, None when there is none. ``gradients``: the server has gradient role colors.
+    """
+    pool = ["match", "match", "find", "find", "harmony", "history", "colors", "check", "random"]
+    if colors is not None:
+        pool += ["favorites", "favorites"]  # "Like this one?"
+    if gradients:
+        if colors is None or colors[1] is None:
+            pool += ["gradient", "gradient"]
+        if colors is None or colors[2] is None:
+            pool.append("holographic")
+    return [key for key in pool if key != source.split()[0]]
 
 
 class BaseCog(commands.Cog):
@@ -57,6 +79,26 @@ class BaseCog(commands.Cog):
                 return f"`/{name}`"
         command_id = BaseCog._command_ids.get(name.split()[0])
         return f"</{name}:{command_id}>" if command_id else f"`/{name}`"
+
+    async def tip_mentions(self) -> dict[str, str]:
+        """Return the command mentions that the ``tip_*`` messages are formatted with."""
+        return {name.replace(" ", "_"): await self.mention(name) for name in TIP_COMMANDS}
+
+    async def random_tip(self, interaction: discord.Interaction, source: str, colors: Colors | None = None) -> str:
+        """Return a random tip about another command (see ``tip_pool``).
+
+        Empty in a direct message, because most commands work only on a server.
+        """
+        if interaction.guild is None:
+            return ""
+        key = random.choice(tip_pool(source, colors, "ENHANCED_ROLE_COLORS" in interaction.guild.features))
+        return self.msg['tip_' + key].format(**await self.tip_mentions())
+
+    async def add_tip(
+        self, interaction: discord.Interaction, text: str, source: str, colors: Colors | None = None
+    ) -> str:
+        """Return ``text`` with a ``random_tip`` in the line below."""
+        return f"{text.rstrip()}\n{await self.random_tip(interaction, source, colors)}"
 
     async def handle_cooldown_error(
         self, interaction: discord.Interaction, error: app_commands.CommandOnCooldown

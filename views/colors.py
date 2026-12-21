@@ -5,7 +5,7 @@ from io import BytesIO
 import discord
 
 from constants import ACCENT_COLOR
-from utils.color_format import ColorUtils, Colors, color_presets
+from utils.color_format import ColorUtils, Colors, color_presets, format_colors_label
 from utils.data_loader import load_json
 from views.global_view import make_docs_button, make_invite_button
 
@@ -29,14 +29,15 @@ def color_groups() -> dict[str, list[str]]:
     return load_json("assets/css-color-groups.json")
 
 
-def preset_rows(group: str) -> list[tuple[str, Colors]]:
-    """Return the ``(name, colors)`` rows of the CHRISTMAS or GRADIENTS section."""
+def group_rows(group: str) -> list[tuple[str, Colors]]:
+    """Return the ``(name, colors)`` rows of a group: presets, CSS colors, or both for CHRISTMAS."""
     presets = dict(color_presets().values())
     if group == GRADIENTS:
         return [(name, colors) for name, colors in presets.items() if name not in CHRISTMAS_GRADIENTS]
     css = load_json("assets/css-color-names.json")
-    return ([(name, presets[name]) for name in CHRISTMAS_GRADIENTS]
-            + [(name, (int(css[name.lower()], 16), None, None)) for name in CHRISTMAS_COLORS])
+    names = CHRISTMAS_COLORS if group == CHRISTMAS else color_groups()[group]
+    solid = [(name, (int(css[name.lower()], 16), None, None)) for name in names]
+    return [(name, presets[name]) for name in CHRISTMAS_GRADIENTS] + solid if group == CHRISTMAS else solid
 
 
 def book_groups() -> dict[str, int]:
@@ -50,9 +51,9 @@ def book_groups() -> dict[str, int]:
 def _group_png(group: str) -> bytes:
     """Return a group's PNG, rendered once per process."""
     if group in (CHRISTMAS, GRADIENTS):
-        image = ColorUtils.generate_preset_book_image(preset_rows(group))
+        image = ColorUtils.generate_preset_book_image(group_rows(group))
     else:
-        image = ColorUtils.generate_color_book_image(color_groups()[group])
+        image = ColorUtils.generate_color_book_image([(name, colors[0]) for name, colors in group_rows(group)])
     return ColorUtils.to_bytes(image).getvalue()
 
 
@@ -84,13 +85,37 @@ class GroupSelect(discord.ui.ActionRow['ColorBookView']):
         await self.view.show_group(interaction, select.values[0])
 
 
+class ColorPick(discord.ui.ActionRow['ColorBookView']):
+    """Dropdown with the colors of the open group (at most 24, Discord allows 25)."""
+
+    def __init__(self, group: str):
+        super().__init__()
+        self.children[0].options = [
+            discord.SelectOption(label=name, value=name.lower(), description=format_colors_label(*colors)[:100])
+            for name, colors in group_rows(group)
+        ]
+
+    @discord.ui.select(
+        placeholder="Set one as my color...",
+        min_values=1,
+        max_values=1,
+        options=[]
+    )
+    async def select_callback(self, interaction: discord.Interaction, select: discord.ui.Select):
+        if not await self.view.reject_other_user(interaction):
+            await self.view.on_set(interaction, select.values[0])
+
+
 class ColorBookView(discord.ui.LayoutView):
-    def __init__(self, messages, group: str, author_id: int | None = None, docs_page: str = "main/colors"):
+    def __init__(self, messages, group: str, author_id: int | None = None, docs_page: str = "main/colors",
+                 on_set=None):
+        """``on_set(interaction, name)`` runs when a color is picked; without it there is no color dropdown."""
         super().__init__()
         self.msg = messages
         self.group = group
         self.author_id = author_id
         self.docs_page = docs_page
+        self.on_set = on_set
         self.file = group_file(group)
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
@@ -108,16 +133,24 @@ class ColorBookView(discord.ui.LayoutView):
 
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         container.add_item(GroupSelect(group))
+        if on_set is not None:
+            container.add_item(ColorPick(group))
         container.add_item(discord.ui.ActionRow(make_docs_button(self.docs_page), make_invite_button()))
 
         self.add_item(container)
 
+    async def reject_other_user(self, interaction: discord.Interaction) -> bool:
+        """Answer someone other than the author and return True; return False for the author."""
+        if self.author_id is None or interaction.user.id == self.author_id:
+            return False
+        await interaction.response.send_message(self.msg['revert_not_author'], ephemeral=True)
+        return True
+
     async def show_group(self, interaction: discord.Interaction, group: str) -> None:
-        if self.author_id is not None and interaction.user.id != self.author_id:
-            await interaction.response.send_message(self.msg['revert_not_author'], ephemeral=True)
+        if await self.reject_other_user(interaction):
             return
 
-        view = ColorBookView(self.msg, group, self.author_id, self.docs_page)
+        view = ColorBookView(self.msg, group, self.author_id, self.docs_page, self.on_set)
         try:
             await interaction.response.edit_message(view=view, attachments=[view.file])
         except (discord.NotFound, discord.InteractionResponded) as e:

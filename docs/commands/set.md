@@ -53,6 +53,7 @@ Set or change your username color. The bot shows a preview and applies the color
 * Only accepted changes count toward the free limit. Cancelling or pressing **Undo** doesn't.
 * A preset name, or copying a user with a gradient or the holographic style, sets the whole style. That needs the same as [`/gradient`](gradient.md): Server Boost and a vote.
 * For two colors, use [`/gradient`](gradient.md).
+* Only know the color's name, e.g. `blood red`, `rojo oscuro` or `azul marinho`? Use [`/find`](find.md): it understands English, Spanish and Portuguese.
 * Shortcut: right-click a member (or tap their profile on mobile) → **Apps** → **Copy color** does the same as `/set @user`.
 * Cooldown: 10 seconds.
 

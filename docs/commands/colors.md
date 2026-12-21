@@ -1,17 +1,20 @@
 ---
-description: Browse gradient presets and CSS color names with their HEX codes.
+description: Browse gradient presets and CSS color names with their HEX codes, and set one.
 ---
 
 # colors
 
-Browse gradient presets and CSS color names with their HEX codes. Pick a group from the menu: **🎄 Christmas** (shown first: festive gradients and colors), **Gradients** or a color group (red, green, blue…). Your color doesn't change.
+Browse gradient presets and CSS color names with their HEX codes. Pick a group from the first menu: **🎄 Christmas** (shown first: festive gradients and colors), **Gradients** or a color group (red, green, blue…). Pick a color or gradient from the second menu to set it as your username color.
 
 **Syntax:** `/colors`
 
 **Good to know:**
 
-* Use a color name or HEX with [`/set`](set.md), e.g. `/set royalblue`.
-* Use a gradient name with [`/gradient`](gradient.md), e.g. `/gradient sunset`. Gradients need Server Boost and a [vote](../main/voting.md).
+* Setting a color works like [`/set`](set.md): you confirm a preview first, and it counts toward the same [free limit](../main/voting.md).
+* Gradients need Server Boost and a [vote](../main/voting.md), like [`/gradient`](gradient.md).
+* Names and HEX codes also work directly, e.g. `/set royalblue` or `/gradient sunset`.
+* In a direct message with the bot you can only browse.
+* Looking for a color by name? Use [`/find`](find.md).
 * Very dark colors are labeled in light text so you can read them. The square next to the name shows the real color.
 * The same list is on the [Colors](../main/colors.md) page.
 * Cooldown: 10 seconds.

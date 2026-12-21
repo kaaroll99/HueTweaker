@@ -54,7 +54,8 @@ Give every member a **name color of their own**: HEX, CSS names, **gradients**, 
 | `/favorites list` | Set a favorite with a button, or remove it via dropdown. |
 | `/history` | View your last 5 colors and restore one with a button. |
 | `/check <color>` | Show HEX/RGB/HSL/CMYK, similar names and a preview. |
-| `/colors` | Browse gradient presets and CSS color names with HEX codes. |
+| `/colors` | Browse gradient presets and CSS color names with HEX codes, and set one from the menu. |
+| `/find <name>` | Find a color by its name in English, Spanish or Portuguese (`blood red`, `rojo oscuro`, `azul marinho`) and set it with a button. |
 | `/remove` | Remove your color. |
 
 `/set`, `/gradient` and `/holographic` ask you to confirm a preview, and every color change comes with an **Undo to previous color** button. Gradients and holographic need Server Boost and a [top.gg vote](https://huetweaker.gitbook.io/docs/main/voting).

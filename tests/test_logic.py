@@ -4,6 +4,7 @@ import asyncio
 import functools
 
 from utils.color_format import adjust_lightness, decode_slots, decode_style, gradient_suggestions, harmony_colors
+from utils.color_names import find_colors
 from utils.history_manager import pack_color, unpack_color
 from utils.role_manager import move_roles_to_block
 
@@ -93,10 +94,56 @@ def test_gradient_suggestions():
 
 
 def test_christmas_section_names_resolve():
-    from views.colors import CHRISTMAS, CHRISTMAS_GRADIENTS, GRADIENTS, book_groups, preset_rows
-    christmas, gradients = preset_rows(CHRISTMAS), preset_rows(GRADIENTS)  # KeyError on a typo
+    from views.colors import CHRISTMAS, CHRISTMAS_GRADIENTS, GRADIENTS, book_groups, group_rows
+    christmas, gradients = group_rows(CHRISTMAS), group_rows(GRADIENTS)  # KeyError on a typo
     assert len(christmas) == book_groups()[CHRISTMAS] and len(gradients) == book_groups()[GRADIENTS]
     assert not {name for name, _ in gradients} & set(CHRISTMAS_GRADIENTS)
+
+
+def test_color_book_groups_fit_a_dropdown():
+    from views.colors import book_groups, group_rows
+    from utils.color_parse import parse_static_style
+    for group in book_groups():
+        rows = group_rows(group)  # KeyError on a typo
+        assert 1 <= len(rows) <= 25 and len({name for name, _ in rows}) == len(rows)
+        for name, colors in rows:  # the picked value goes through the /set parser
+            assert parse_static_style(name.lower())[0] == (colors if colors[0] else (1, None, None))
+
+
+def test_find_colors():
+    assert find_colors("AZUL-Bebê")[0][1] == 0xA2CFFE  # accents, case and separators
+    assert find_colors("roxo")[0] == ("roxo", 0x800080)
+    assert find_colors("azul")[0] == ("azul", 0x0000FF)  # translations before xkcd
+    assert find_colors("red dark")[0][0] == "dark red"  # any word order
+    assert "maroon" in dict(find_colors("marroon"))  # typo
+    assert find_colors("crimson zzzz")[0][0] == "crimson"  # one known word
+    assert find_colors("red")[0] == ("red", 0xFF0000) and "red" not in dict(find_colors("red")[1:])  # CSS red only
+    assert ("dark red", 0x8B0000) in find_colors("red")
+    assert find_colors("darkslategrey")[0] == ("dark slate grey", 0x2F4F4F)
+    blues = find_colors("blue")
+    assert len(blues) == 10 and len({color for _, color in blues}) == 10
+    for nothing in ["", "#123", "日本", "qqqqqq"]:
+        assert find_colors(nothing) == []
+
+
+def test_translations_cover_every_css_color():
+    from utils.data_loader import load_json
+    css = set(load_json("assets/css-color-names.json").values())
+    for language in ("es", "pt"):
+        assert css <= set(load_json(f"assets/color-names-{language}.json").values())
+
+
+def test_tips():
+    from cogs._base import TIP_COMMANDS, tip_pool
+    from utils.data_loader import load_yml
+    messages = load_yml("assets/messages.yml")
+    mentions = {name.replace(" ", "_"): name for name in TIP_COMMANDS}
+    for key in tip_pool("set", None, True) + tip_pool("set", (1, None, None), True):
+        assert messages[f"tip_{key}"].format(**mentions)  # KeyError on a missing tip or mention
+    assert "favorites" not in tip_pool("favorites add", (1, None, None), True)  # no tip about itself
+    assert "favorites" not in tip_pool("set", None, True)  # nothing to save
+    assert "gradient" not in tip_pool("set", (1, None, None), False)
+    assert not {"gradient", "holographic"} & set(tip_pool("set", (1, 2, 3), True))
 
 
 if __name__ == "__main__":

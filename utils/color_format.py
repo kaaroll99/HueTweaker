@@ -426,13 +426,12 @@ class ColorUtils:
         return image
 
     @staticmethod
-    def generate_color_book_image(names):
-        """Render CSS color names with swatches and HEX codes, in two columns above 12 names."""
+    def generate_color_book_image(entries: list[tuple[str, int]]):
+        """Render ``(name, color)`` rows with swatches and HEX codes, in two columns above 12 rows."""
         font = _get_font()
-        css = _load_css_color_cache()
 
         padding, line_height, swatch, gap = 14, 32, 22, 10
-        rows = [(name, css[name.lower()].lstrip('#').upper()) for name in names]
+        rows = [(name, f"{color:06X}") for name, color in entries]
         columns = 1 if len(rows) <= 12 else 2
         per_column = -(-len(rows) // columns)
 

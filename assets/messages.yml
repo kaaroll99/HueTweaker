@@ -15,14 +15,17 @@ color_hidden_fix_mode: "An admin can fix it with `/setup toprole mode:auto`."
 color_hidden_fix_bot_role: "An admin can fix it by moving the bot's role above {role} in **Server Settings → Roles**."
 color_hidden_fix_both: "An admin can fix it by moving the bot's role above {role} in **Server Settings → Roles**, then running `/setup toprole mode:auto`."
 
-# One of these is added under color_set at random (cogs/set.py, _tip)
+# One of these is added at random under a color change, /check, /remove, /favorites add and a cancelled /set
+# (cogs/_base.py, tip_pool); tip_set_limit replaces it when the last free change was used
 tip_match: "-# 💡 Not sure what suits you? {match} suggests colors that match your avatar."
 tip_favorites: "-# 💡 Like this one? Save it with {favorites_add} and set it again in one click, on any server."
 tip_gradient: "-# 💡 This server supports gradients: try {gradient} with two colors or a preset like `sunset`."
 tip_holographic: "-# 💡 This server supports {holographic}, Discord's shimmering username style."
 tip_history: "-# 💡 Changed your mind later? {history} brings back any of your last 5 colors."
-tip_colors: "-# 💡 Looking for ideas? {colors} lists named colors and gradient presets with their HEX codes."
+tip_colors: "-# 💡 Looking for ideas? {colors} shows named colors and gradients, pick one from the menu to set it."
 tip_check: "-# 💡 {check} shows any color in HEX, RGB, HSL and CMYK, with similar named colors."
+tip_harmony: "-# 💡 Building a look? {harmony} suggests colors and gradients that go well with any color."
+tip_find: "-# 💡 Know the name but not the code? {find} finds colors like `blood red` or `lilac`."
 tip_random: "-# 💡 Feeling lucky? {set} `random` picks a color for you."
 tip_set_limit: "-# 💡 That was your last free {set} for now, the next one unlocks {time}. A vote on top.gg lifts the limit."
 
@@ -101,16 +104,26 @@ harmony_no_hue: |
 colors_title: |
   ### <:star:1362879443625971783> {} colors
 
-  <:bubble:1362879391423533226> Use a name or HEX with `/set`, e.g. `/set {}`.
+  <:bubble:1362879391423533226> Pick a color below to set it, or use its name or HEX with `/set`, e.g. `/set {}`.
 colors_christmas_title: |
   ### 🎄 Christmas
 
-  <:bubble:1362879391423533226> Gradients: `/gradient christmas` (needs Server Boost and a top.gg vote).
-  <:bubble:1362879391423533226> Colors: `/set crimson`, free for everyone.
+  <:bubble:1362879391423533226> Pick a color or gradient below to set it.
+  <:bubble:1362879391423533226> Gradients need Server Boost and a top.gg vote. Colors are free for everyone.
 colors_gradients_title: |
   ### <:star:1362879443625971783> Gradients
 
-  <:bubble:1362879391423533226> Use a name with `/gradient`, e.g. `/gradient sunset`, or try `/holographic`. Needs Server Boost and a top.gg vote.
+  <:bubble:1362879391423533226> Pick a gradient below to set it, or use its name with `/gradient`, e.g. `/gradient sunset`. Needs Server Boost and a top.gg vote.
+
+#find
+find_title: |
+  **<:star:1362879443625971783> Colors with this name:**
+
+  <:bubble:1362879391423533226> Press a number to set that color.
+find_none: |
+  ### <:warn:1362879461468672130> No color with this name
+
+  <:bubble:1362879391423533226> Try a simpler name in English, Spanish or Portuguese, e.g. `/find dark red`, or browse `/colors`.
 
 #force set
 force_set_set: "### <:ok:1362879418640498748> Color has been set for {} to __{}__"
@@ -180,7 +193,7 @@ exception: "### <:warn:1362879461468672130> The bot encountered an unexpected er
 color_format: |
   ### <:warn:1362879461468672130> Incorrect color format or the selected user does not have the color set
 
-  Use a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk, __random__ or a preset (__sunset__). [All formats](https://huetweaker.gitbook.io/docs/main/colors#color-formats)
+  Use a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk, __random__ or a preset (__sunset__). Only know the name? Try `/find blood red`. [All formats](https://huetweaker.gitbook.io/docs/main/colors#color-formats)
 err_50013: |
   ### <:warn:1362879461468672130> The bot does not have permissions to perform this operation.
 

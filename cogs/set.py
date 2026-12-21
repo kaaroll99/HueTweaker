@@ -1,5 +1,4 @@
 import logging
-import random
 import time
 from typing import Optional
 
@@ -19,8 +18,6 @@ from views.global_view import GlobalLayout, VoteLayout, gradient_gate
 from views.set import Layout, ConfirmationView, hidden_warning
 
 logger = logging.getLogger(__name__)
-
-TIP_COMMANDS = ("set", "gradient", "holographic", "match", "favorites add", "history", "colors", "check")
 
 
 class SetCog(BaseCog):
@@ -73,7 +70,7 @@ class SetCog(BaseCog):
         color: str,
         secondary_color: Optional[str],
     ) -> None:
-        """Run the shared flow of ``/set``, ``/gradient`` and ``/holographic``.
+        """Run the shared flow of ``/set``, ``/gradient``, ``/holographic`` and picks in ``/colors`` and ``/find``.
 
         Parse the input, check access, ask for confirmation with a preview, apply the color and
         reply with the result. A solid color counts against the free quota on Accept.
@@ -122,10 +119,17 @@ class SetCog(BaseCog):
             await confirmation.wait()
 
             if confirmation.value is None:
-                await self.respond(interaction, GlobalLayout(self.msg, self.msg['timeout'], docs_page))
+                await self.respond(interaction, GlobalLayout(
+                    self.msg, await self.add_tip(interaction, self.msg['timeout'], command_name), docs_page))
                 return
             if confirmation.value is False:
-                await self.respond(interaction, GlobalLayout(self.msg, self.msg['cancelled'], docs_page))
+                await self.respond(interaction, GlobalLayout(
+                    self.msg, await self.add_tip(interaction, self.msg['cancelled'], command_name), docs_page))
+                return
+            # Again: menus have no cooldown, so several previews can be open when the last free use is spent.
+            blocked = await self._access_gate(interaction, command_name, secondary_val, docs_page)
+            if blocked is not None:
+                await self.respond(interaction, blocked)
                 return
             if confirmation.colors != colors:  # adjusted with Lighter/Darker
                 colors, is_black = confirmation.colors, False
@@ -143,7 +147,10 @@ class SetCog(BaseCog):
                     self.set_quota.consume(member.id)
                 template = self.msg['color_set_black'] if is_black else self.msg['color_set']
                 warning = await hidden_warning(self.db, self.msg, member, result)
-                description = template.format(label) + (warning or await self._tip(interaction, command_name, colors))
+                description = template.format(label)
+                notice = warning or await self._limit_tip(interaction, secondary_val)
+                description = description + notice if notice else await self.add_tip(
+                    interaction, description, command_name, colors)
                 await update_history(self.db, member.id, guild.id, *colors)
                 recorder.color(interaction, command_name, colors)
 
@@ -182,26 +189,14 @@ class SetCog(BaseCog):
             return VoteLayout(self.msg, self.msg['vote_set_limit'].format(FREE_SET_USES, retry_at), docs_page)
         return None
 
-    async def _tip(self, interaction: discord.Interaction, command_name: str, colors) -> str:
-        """Return a random tip about another feature, or the free-limit tip when the quota is used up."""
-        _, secondary_val, tertiary_val = colors
-        mentions = {name.replace(" ", "_"): await self.mention(name) for name in TIP_COMMANDS}
-
-        if secondary_val is None and not in_grace_period(interaction.guild):
-            retry_after = self.set_quota.retry_after(interaction.user.id)
-            if retry_after > 0 and not await self.votes.has_voted(interaction.user.id):
-                return self.msg['tip_set_limit'].format(time=f"<t:{int(time.time() + retry_after)}:R>", **mentions)
-
-        # match, favorites and gradient twice: the features most /set users don't know about yet.
-        tips = ["match", "match", "favorites", "favorites", "history", "colors", "check"]
-        if command_name == "set":
-            tips.append("random")
-        if "ENHANCED_ROLE_COLORS" in interaction.guild.features:
-            if secondary_val is None:
-                tips += ["gradient", "gradient"]
-            if tertiary_val is None:
-                tips.append("holographic")
-        return self.msg['tip_' + random.choice(tips)].format(**mentions)
+    async def _limit_tip(self, interaction: discord.Interaction, secondary_val: Optional[int]) -> str:
+        """Return the tip that the last free change was just used, or an empty string."""
+        if secondary_val is not None or in_grace_period(interaction.guild):
+            return ""
+        retry_after = self.set_quota.retry_after(interaction.user.id)
+        if retry_after <= 0 or await self.votes.has_voted(interaction.user.id):
+            return ""
+        return self.msg['tip_set_limit'].format(time=f"<t:{int(time.time() + retry_after)}:R>", **await self.tip_mentions())
 
 
 async def setup(bot: commands.Bot) -> None:

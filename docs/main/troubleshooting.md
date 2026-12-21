@@ -39,6 +39,7 @@ Gradients, presets and holographic need two things:
 ## "Incorrect color format or the selected user does not have the color set"
 
 * Check the [color formats](colors.md#color-formats).
+* If you only know the color's name, e.g. `blood red`, use [`/find`](../commands/find.md).
 * When copying with `@user`, that user must have a HueTweaker color.
 
 ## I don't see the bot's commands

@@ -253,7 +253,11 @@ async def apply_from_button(
         else:
             description = msg['color_same']
 
-        description += await hidden_warning(db, msg, interaction.user, result)
+        warning = await hidden_warning(db, msg, interaction.user, result)
+        if warning:
+            description = f"{description.rstrip()}\n{warning}"
+        elif result.changed:
+            description = await view.bot.get_cog("SetCog").add_tip(interaction, description, source, colors)
         await interaction.followup.send(view=Layout.from_result(msg, result, interaction.user.id, description),
                                         ephemeral=True)
         logger.info("%s[%s] applied %s color %s", interaction.user.name, interaction.locale, source, label)

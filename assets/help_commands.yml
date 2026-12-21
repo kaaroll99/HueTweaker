@@ -155,10 +155,32 @@ colors:
   desc: >-
     Browse gradient presets and CSS color names with their HEX codes: 🎄 Christmas (festive
     gradients and colors) first, then Gradients and color groups (red, green, blue...).
-    Pick a group from the menu. Use a color name or HEX with `/set`, a gradient name with `/gradient`.
+    Pick a group from the first menu and a color to set from the second.
+
+    ### Notes:
+      - Setting works like `/set`: a preview to confirm and the same free limit.
+      - Gradients need Server Boost and a top.gg vote.
   usage: /colors
   example: /colors
   docs: colors
+
+### FIND ###
+find:
+  name: find
+  desc: >-
+    Find a color by its everyday name when you don't know its HEX code. The bot shows up to 10
+    matching colors; press a numbered button to set one.
+
+    ### Name:
+      English, Spanish or Portuguese. Case, spaces and accents don't matter, small typos are fine.
+    ### Notes:
+      - Setting works like `/set`: a preview to confirm and the same free limit.
+  usage: /find <name>
+  example: |
+    - /find blood red
+    - /find lilac
+    - /find rojo oscuro
+  docs: find
 
 ### HISTORY ###
 history:

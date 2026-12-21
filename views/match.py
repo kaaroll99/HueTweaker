@@ -6,13 +6,14 @@ from views.set import apply_from_button
 
 
 class MatchView(discord.ui.LayoutView):
-    """Suggested colors (``/match``, ``/harmony``): one numbered button per entry, 5 per row.
+    """Suggested colors (``/match``, ``/harmony``, ``/find``): one numbered button per entry, 5 per row.
 
     An entry is a color int or a ``(primary, secondary)`` gradient, which gets a 🌈 button.
+    With ``on_set(interaction, color)`` a solid color goes there instead of being applied right away.
     """
 
     def __init__(self, messages, description, bot, file, entries: list[int | tuple[int, int]], author_id: int,
-                 docs_page: str = "commands/match", source: str = "match"):
+                 docs_page: str = "commands/match", source: str = "match", on_set=None):
         super().__init__()
         self.msg = messages
         self.bot = bot
@@ -20,6 +21,7 @@ class MatchView(discord.ui.LayoutView):
         self.author_id = author_id
         self.docs_page = docs_page
         self.source = source
+        self.on_set = on_set
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
         container.add_item(discord.ui.TextDisplay(description))
@@ -46,5 +48,8 @@ class MatchView(discord.ui.LayoutView):
 
     def _make_callback(self, primary: int, secondary: int | None):
         async def _callback(interaction: discord.Interaction):
+            if self.on_set is not None and secondary is None and interaction.user.id == self.author_id:
+                await self.on_set(interaction, f"{primary:06x}")
+                return
             await apply_from_button(self, interaction, (primary, secondary, None), self.source, "color_set")
         return _callback

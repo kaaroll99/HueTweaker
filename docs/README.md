@@ -50,6 +50,7 @@ Color not showing or an error? See [Troubleshooting](main/troubleshooting.md).
 * 🖌️ Set your username color with a HEX code, CSS color name, rgb/hsl/cmyk, `random`, or copy it from another user ([color formats](main/colors.md#color-formats)).
 * 🌈 Two-color gradients, ready-made gradient presets and the holographic style (need Server Boost and a [top.gg vote](main/voting.md)).
 * 🖼️ Colors that match your avatar, and color harmonies for any color ([`/harmony`](commands/harmony.md)).
+* 🔤 Find a color by its name in English, Spanish or Portuguese ([`/find`](commands/find.md)).
 * 🖱️ Right-click a member → **Apps** → **Copy color** or **Check color**.
 * 🗂️ A server color list members pick from.
 * ⭐ Personal favorite colors and color history.

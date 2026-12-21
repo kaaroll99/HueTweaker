@@ -12,8 +12,9 @@ class CheckLayout(discord.ui.LayoutView):
         image: str = None,
         elements: list = None,
         on_set=None,
+        tip: str = "",
     ):
-        """``on_set(interaction)`` runs when the "Set as my color" button is pressed; no button without it."""
+        """``tip`` is a line under the image. ``on_set(interaction)`` runs when the "Set as my color" button is pressed; no button without it."""
         super().__init__()
         self.msg = messages
 
@@ -30,6 +31,8 @@ class CheckLayout(discord.ui.LayoutView):
         gallery = discord.ui.MediaGallery()
         gallery.add_item(media=image)
         container.add_item(gallery)
+        if tip:
+            container.add_item(discord.ui.TextDisplay(tip))
 
         docs_button = discord.ui.Button(
             label="Check more colors",
