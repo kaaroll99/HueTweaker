@@ -1,4 +1,7 @@
 discord.py~=2.7
+# Not imported here: discord.py uses these two on its own when they are installed.
+orjson~=3.13
+zstandard~=0.26
 PyYAML~=6.0
 msgspec~=0.21
 numpy~=2.4
