@@ -214,6 +214,29 @@ def test_suggested_colors_run_the_set_flow():
     asyncio.run(check())
 
 
+def test_commands_sync_at_startup():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, Mock, patch
+    import discord
+    with patch("core.utils.console_logger.setup_logger"):  # no log files from tests
+        from core import bot as core_bot
+    from constants import DEV_GUILD_ID
+
+    async def synced(loads: bool, errors=(None, None)):
+        sync = AsyncMock(side_effect=[error or [] for error in errors])
+        bot = SimpleNamespace(load_cogs=AsyncMock(return_value=loads), tree=SimpleNamespace(sync=sync), shard_count=1,
+                              remove_command=Mock(), update_stats_task=Mock())
+        bot.sync_commands = lambda: core_bot.MyBot.sync_commands(bot)
+        with patch.object(core_bot, "recorder", AsyncMock()), patch.object(core_bot, "logger"):
+            await core_bot.MyBot.setup_hook(bot)
+        return [call.kwargs["guild"] and call.kwargs["guild"].id for call in sync.await_args_list]
+
+    assert asyncio.run(synced(True)) == [DEV_GUILD_ID, None]
+    assert asyncio.run(synced(False)) == []  # a sync without a failed cog would delete its commands
+    refused = discord.Forbidden(Mock(status=403, reason="Forbidden"), "no access")
+    assert asyncio.run(synced(True, (refused, None))) == [DEV_GUILD_ID, None]  # the bot starts anyway
+
+
 def test_color_picker_modal():
     from core.cogs.dev import ColorPickerModal
 
