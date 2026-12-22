@@ -28,7 +28,7 @@ layout:
 Administrators only.
 {% endhint %}
 
-Set or change another member's username color, solid or gradient. The color is applied right away, without a preview.
+The color, solid or gradient, is applied right away, without a preview.
 
 **Syntax:** `/force set <member> <color> [secondary_color]`
 

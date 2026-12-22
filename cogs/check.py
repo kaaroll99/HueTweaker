@@ -17,7 +17,7 @@ class CheckCog(BaseCog):
 
     @app_commands.command(name="check", description="Check color information (HEX, RGB, HSL, CMYK)")
     @app_commands.checks.cooldown(1, 10.0, key=lambda i: (i.guild_id, i.user.id))
-    @app_commands.describe(color="Color code (e.g. #9932f0) or CSS color name (e.g royalblue)")
+    @app_commands.describe(color="HEX (#9932f0), CSS name (royalblue), rgb/hsl/cmyk, random or @user")
     async def check(self, interaction: discord.Interaction, color: str) -> None:
         await self._check(interaction, color)
 

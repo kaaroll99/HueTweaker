@@ -17,21 +17,16 @@
 
 ## Set your username color with a single command
 
-Give every member a **name color of their own**: HEX, CSS names, **gradients**, Discord's **holographic** style or random, set in seconds. Pick from the server palette or create your own color, with **no manual role management**. Add HueTweaker and let your community stand out.
+HueTweaker gives every member a name color of their own: a HEX code, a CSS color name, a gradient, Discord's holographic style or a random color. Members set it themselves with slash commands and the bot manages the roles.
 
 ## Features
 
-💡 **Set up in seconds.** Native, intuitive **slash commands**. Members color their own name, with no roles to hand out by hand.
-
-🖌️ **Colors & gradients.** Any **HEX code or CSS color name**, copy another member's color, blend two into a **gradient**, pick a ready-made **gradient preset**, or go **holographic**.
-
-🖼️ **Match your avatar.** `/match` suggests colors (and a gradient) taken from your avatar, `/harmony` suggests colors and gradients that go well with any color.
-
-🖱️ **Right-click shortcuts.** Right-click a member → Apps → **Copy color** or **Check color**.
-
-🗂️ **Server palette & favorites.** Offer up to **10 colors or gradients** in a visual menu, and let members save **10 personal favorites** (gradients too) to reuse anywhere.
-
-⚙️ **Full admin control.** Set or purge any color and **configure the hierarchy** so color roles sit exactly where you want.
+* Set any HEX code or CSS color name, or copy another member's color.
+* Blend two colors into a gradient, pick a ready-made gradient preset, or use the holographic style.
+* `/match` suggests colors (and a gradient) taken from your avatar. `/harmony` suggests colors and gradients that go well with any color.
+* Right-click a member → Apps → **Copy color** or **Check color**.
+* Admins can offer a server palette of up to 10 colors or gradients in a visual menu. Each member can also save 10 personal favorites (gradients too) and use them on any server.
+* Admins can set or remove any member's color, delete all color roles at once, and choose where color roles sit in the role list.
 
 ## Screenshots
 

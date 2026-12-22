@@ -4,7 +4,7 @@ description: Browse gradient presets and CSS color names with their HEX codes, a
 
 # colors
 
-Browse gradient presets and CSS color names with their HEX codes. Pick a group from the first menu: **🎄 Christmas** (shown first: festive gradients and colors), **Gradients** or a color group (red, green, blue…). Pick a color or gradient from the second menu to set it as your username color.
+Pick a group from the first menu: **🎄 Christmas** (shown first: festive gradients and colors), **Gradients** or a color group (red, green, blue…). Pick a color or gradient from the second menu to set it as your username color.
 
 **Syntax:** `/colors`
 

@@ -26,7 +26,7 @@ _toprole_mode_choices = [
 
 class SetupCog(BaseCog):
 
-    group = app_commands.Group(name="setup", description="Setup bot on your server", guild_only=True,
+    group = app_commands.Group(name="setup", description="Set up the bot on your server", guild_only=True,
                                default_permissions=discord.Permissions(administrator=True))
 
     @group.command(name="select", description="Set up the server palette of colors and gradients for /select")

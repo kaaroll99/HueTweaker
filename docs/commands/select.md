@@ -8,7 +8,7 @@ description: Pick a color or gradient from the server palette.
 An admin has to set up the server palette first with [`/setup select`](setup-select.md).
 {% endhint %}
 
-Pick a color or gradient from the server palette, prepared by the admins. The bot shows your name in each; choose one from the menu below the preview.
+The bot shows your name in each color and gradient of the palette. Choose one from the menu below the preview.
 
 **Syntax:** `/select`
 

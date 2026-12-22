@@ -111,8 +111,7 @@ harmony:
 remove:
   name: remove
   desc: >-
-    Remove your username color. The bot will remove/unassign the bot-managed color
-    role from your account. This command only affects roles created and managed by the bot.
+    Remove your username color. The bot deletes your HueTweaker color role. Your other roles stay.
 
   usage: /remove
   example: /remove
@@ -258,9 +257,8 @@ forceset:
 forceremove:
   name: force remove
   desc: >-
-    Remove another member's username color. The bot will remove/unassign the bot-managed
-    color role from the selected member and delete that role if it exists. This command
-    requires administrator privileges.
+    Remove another member's username color. The bot deletes their HueTweaker color role.
+    Administrators only.
 
     ### Parameters:
     <member> - the member.
@@ -273,15 +271,14 @@ forceremove:
 forcepurge:
   name: force purge
   desc: >-
-    Delete every HueTweaker-created color role from the server. The command
-    opens a confirmation dialog; after confirming, the bot reports how many roles were deleted
-    and how many it could not delete (roles above the bot's own role).
+    Delete every HueTweaker color role on the server. The bot asks for confirmation first, then
+    reports how many roles were deleted and how many it could not delete (roles above the bot's
+    own role). Administrators only.
 
     ### Notes:
-      - This operation is irreversible once confirmed.
-      - Requires administrator privileges.
-      - The command targets roles created by HueTweaker (`🎨 <display name>`) and older roles named
-        `color-<USER_ID>` (e.g. `color-512674615223517205`). Other roles are never touched.
+      - This can't be undone: every member loses their color.
+      - Only roles created by HueTweaker (`🎨 <display name>`) and older ones named
+        `color-<USER_ID>` (e.g. `color-512674615223517205`) are deleted. Other roles are never touched.
 
   usage: /force purge
   example: /force purge
@@ -291,35 +288,22 @@ forcepurge:
 toprole:
   name: setup toprole
   desc: >-
-    Configure how HueTweaker positions color roles on the server.
-    The command supports three modes:
-      - `auto` moves color roles as high as the bot can manage.
-      - `off` moves color roles to the bottom of the role list.
-      - `custom` keeps color roles directly below the selected role.
+    Choose where color roles sit in the role list. Discord shows the color of a member's highest
+    colored role, so color roles have to be above other colored roles to be visible.
+    Administrators only.
 
-    The `[role_name]` parameter is only used with `custom`.
-
-
-    ⚠️ The command can only be executed by a user with administrator privileges.
-
-    ### ⚠️ Important:
-      - In `custom`, the chosen role is respected only up to the bot's own hierarchy.
-      - If the selected role is higher than the bot can manage, HueTweaker will place the
-        color roles as high as possible instead.
-
-    ### What happens when you update the mode:
-      - The bot stores the selected mode for the server.
-      - Existing HueTweaker color roles are moved immediately to the new target position.
-
-    ### 💡 Roles example:
+    ### Modes:
+      - `auto`: as high as the bot can reach, right below its own role.
+      - `custom`: right below the role given in `role_name`.
+      - `off`: at the bottom of the role list.
+    ### Notes:
+      - Existing color roles move as soon as you run the command. New ones are placed the same way.
+      - If the chosen role is above the bot's role, color roles go as high as the bot can reach.
+    ### Example of `custom`:
       - [Admin]
-      - [Bot]  <- bot higher role
-      - [colors]  <- chosen top role
-      - [color-...]
-
-    `<mode>` - One of: `auto`, `custom`, `off`
-    `[role_name]` - Role used only with `custom`
-
+      - [HueTweaker]
+      - [colors]  <- the chosen role
+      - [color roles]
   usage: /setup toprole <mode> [role_name]
   example: |
     - /setup toprole auto

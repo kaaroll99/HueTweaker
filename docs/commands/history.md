@@ -4,7 +4,7 @@ description: See and restore your last 5 colors on this server.
 
 # history
 
-See the last 5 colors you used on this server, newest first. Press a numbered button to restore one.
+Colors are listed from the newest. Press a numbered button to restore one.
 
 **Syntax:** `/history`
 

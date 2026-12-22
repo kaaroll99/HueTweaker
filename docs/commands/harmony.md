@@ -4,7 +4,7 @@ description: Get colors and gradients that go well with a color.
 
 # harmony
 
-Get colors that go well with a color you give, picked with color theory. The bot shows your name in each of them:
+The suggestions come from color theory, and the bot shows your name in each of them:
 
 * **1** Complementary: the opposite color on the color wheel.
 * **2-3** Analogous: the neighbours on both sides (30° away).

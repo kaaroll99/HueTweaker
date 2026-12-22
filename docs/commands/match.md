@@ -4,7 +4,7 @@ description: Get username colors that match your avatar.
 
 # match
 
-Get username colors that match your avatar. The bot finds up to 4 main colors of your server avatar (or your profile avatar) and shows your name in each, plus a gradient of the two main ones.
+The bot finds up to 4 main colors of your server avatar (or your profile avatar) and shows your name in each, plus a gradient of the two main ones.
 
 * Press a numbered button to set that color.
 * Press the 🌈 button (the last one) to set the gradient.

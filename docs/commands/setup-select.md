@@ -8,7 +8,7 @@ description: Set up the server palette of colors and gradients for /select.
 Administrators only.
 {% endhint %}
 
-Set up the server palette: colors and gradients members can pick with [`/select`](select.md). Up to 10 positions.
+Members pick colors and gradients from the palette with [`/select`](select.md). It has up to 10 positions.
 
 **Syntax:** `/setup select`
 
@@ -16,7 +16,7 @@ Set up the server palette: colors and gradients members can pick with [`/select`
 
 1. Run `/setup select`. The panel shows the current palette.
 2. Press **Create server palette** (first time) or **Add or edit a color**.
-3. Enter the position (1–10) and the color. Fill in the second color to make a gradient. Leave the color empty to clear that position.
+3. Enter the position (1 to 10) and the color. Fill in the second color to make a gradient. Leave the color empty to clear that position.
 
 **Good to know:**
 

@@ -28,7 +28,7 @@ layout:
 Administrators only.
 {% endhint %}
 
-Choose where HueTweaker's color roles sit in the role list. Discord shows the color of a member's **highest colored role**, so color roles have to be above other colored roles to be visible.
+Discord shows the color of a member's **highest colored role**, so color roles have to be above other colored roles to be visible.
 
 **Syntax:** `/setup toprole <mode> [role_name]`
 

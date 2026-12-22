@@ -28,7 +28,7 @@ layout:
 Administrators only. This **can't be undone**: every member loses their color.
 {% endhint %}
 
-Delete every HueTweaker color role on the server. The bot asks for confirmation first, then reports how many roles were deleted.
+The bot asks for confirmation first, then reports how many roles were deleted.
 
 **Syntax:** `/force purge`
 

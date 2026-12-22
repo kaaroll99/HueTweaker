@@ -3,7 +3,7 @@ color_set: |
   ### <:ok:1362879418640498748> Your color has been set to __{}__
 
 color_set_black: |
-  ### <:ok:1362879418640498748> Your color has been set to __{}__. However, due to Discord's limitations, the value has been modified to #000001.
+  ### <:ok:1362879418640498748> Your color has been set to __{}__. Discord treats pure black as "no color", so it's saved as #000001, which looks the same.
 
 color_same: |
   ### <:ok:1362879418640498748> This color is already set
@@ -17,15 +17,15 @@ color_hidden_fix_both: "An admin can fix it by moving the bot's role above {role
 
 # One of these is added at random under a color change, /check, /remove, /favorites add and a cancelled /set
 # (cogs/_base.py, tip_pool); tip_set_limit replaces it when the last free change was used
-tip_match: "-# 💡 Not sure what suits you? {match} suggests colors that match your avatar."
-tip_favorites: "-# 💡 Like this one? Save it with {favorites_add} and set it again in one click, on any server."
+tip_match: "-# 💡 {match} suggests colors that match your avatar."
+tip_favorites: "-# 💡 Save this color with {favorites_add} and set it again in one click, on any server."
 tip_gradient: "-# 💡 This server supports gradients: try {gradient} with two colors or a preset like `sunset`."
 tip_holographic: "-# 💡 This server supports {holographic}, Discord's shimmering username style."
-tip_history: "-# 💡 Changed your mind later? {history} brings back any of your last 5 colors."
-tip_colors: "-# 💡 Looking for ideas? {colors} shows named colors and gradients, pick one from the menu to set it."
+tip_history: "-# 💡 {history} brings back any of your last 5 colors."
+tip_colors: "-# 💡 {colors} shows named colors and gradients. Pick one from the menu to set it."
 tip_check: "-# 💡 {check} shows any color in HEX, RGB, HSL and CMYK, with similar named colors."
-tip_harmony: "-# 💡 Building a look? {harmony} suggests colors and gradients that go well with any color."
-tip_find: "-# 💡 Know the name but not the code? {find} finds colors like `blood red` or `lilac`."
+tip_harmony: "-# 💡 {harmony} suggests colors and gradients that go well with any color."
+tip_find: "-# 💡 If you know a color's name but not its code, try {find} with e.g. `blood red` or `lilac`."
 tip_random: "-# 💡 Feeling lucky? {set} `random` picks a color for you."
 tip_set_limit: "-# 💡 That was your last free color change for now, the next one unlocks {time}. A vote on top.gg lifts the limit."
 
@@ -119,7 +119,7 @@ colors_christmas_title: |
   ### 🎄 Christmas
 
   <:bubble:1362879391423533226> Pick a color or gradient below to set it.
-  <:bubble:1362879391423533226> Gradients need Server Boost and a top.gg vote. Colors are free for everyone.
+  <:bubble:1362879391423533226> Gradients need Server Boost and a top.gg vote, single colors don't.
 colors_gradients_title: |
   ### <:star:1362879443625971783> Gradients
 
@@ -137,7 +137,7 @@ find_none: |
 
 #force set
 force_set_set: "### <:ok:1362879418640498748> Color has been set for {} to __{}__"
-force_set_black: "### <:ok:1362879418640498748> Color has been set for {} to __{}__. However, due to Discord's limitations, the value has been modified to #000001."
+force_set_black: "### <:ok:1362879418640498748> Color has been set for {} to __{}__. Discord treats pure black as \"no color\", so it's saved as #000001, which looks the same."
 
 #force remove
 force_remove_remove: "### <:ok:1362879418640498748> Color has been removed for {}"
@@ -159,7 +159,7 @@ purge_confirm: |
   ### Are you sure you want to remove all roles with user colors?
 
 
-  <:warn:1362879461468672130> **The changes will be irreversible.**
+  <:warn:1362879461468672130> **This can't be undone.**
 bttn_ind: "CONFIRM"
 purge_ok: "### <:ok:1362879418640498748> All color roles have been removed ({} deleted)."
 purge_partial: |
@@ -242,7 +242,7 @@ err_http: |
 cool_down: |
   **<:warn:1362879461468672130> Please wait a moment.**
   **You can try again <t:{}:R>.**
-no_permissions: "<:warn:1362879461468672130> You don't have permission to perform this command."
+no_permissions: "<:warn:1362879461468672130> You don't have permission to use this command."
 not_author: "<:warn:1362879461468672130> Only the person who ran the command can use this."
 revert_not_author: "<:warn:1362879461468672130> Only the person who ran the command can use these buttons."
 
@@ -262,11 +262,11 @@ revert_removed: "<:ok:1362879418640498748> **Color has been removed. You had no 
 setup_select_embed_desc: |
   <:bubble:1362879391423533226> Use the button below to add or edit colors: a HEX code, a CSS name, two colors for a gradient, or a preset name (e.g. sunset).
   <:bubble:1362879391423533226> Gradients work only on servers with Server Boost (gradient role colors).
-  <:bubble:1362879391423533226> Using the index number for an existing color will overwrite it.
+  <:bubble:1362879391423533226> Using the position of an existing color overwrites it.
   <:bubble:1362879391423533226> To remove a color from the palette, leave the color field in the form blank.
 setup_select_form_title: "Color edit form"
 setup_select_form_pl_index: "1"
-setup_select_form_index: "Index number to edit, e.g. 1, 2..., 10"
+setup_select_form_index: "Position to edit, from 1 to 10"
 setup_select_form_pl_color: "F5DF4D, royalblue or sunset"
 setup_select_form_color: "Color or preset, or leave blank to remove"
 setup_select_form_secondary: "Second color for a gradient (optional)"

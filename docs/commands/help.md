@@ -24,6 +24,6 @@ layout:
 
 # help
 
-Show what HueTweaker does and the list of its commands. Pick a command from the menu to see how to use it.
+Pick a command from the menu to see how to use it.
 
 **Syntax:** `/help`

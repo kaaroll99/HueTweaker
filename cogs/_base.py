@@ -36,7 +36,7 @@ def tip_pool(source: str, colors: Colors | None, gradients: bool) -> list[str]:
     """
     pool = ["match", "match", "find", "find", "harmony", "history", "colors", "check", "random"]
     if colors is not None:
-        pool += ["favorites", "favorites"]  # "Like this one?"
+        pool += ["favorites", "favorites"]  # there is something to save
     if gradients:
         if colors is None or colors[1] is None:
             pool += ["gradient", "gradient"]

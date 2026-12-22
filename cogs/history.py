@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 class HistoryCog(BaseCog):
 
-    @app_commands.command(name="history", description="View your color change history on server")
+    @app_commands.command(name="history", description="See your last 5 colors on this server and restore one")
     @app_commands.checks.cooldown(1, 10.0, key=lambda i: (i.guild_id, i.user.id))
     @app_commands.guild_only()
     async def history(self, interaction: discord.Interaction) -> None:

@@ -28,7 +28,7 @@ layout:
 Administrators only.
 {% endhint %}
 
-Remove another member's username color. The bot deletes their HueTweaker color role.
+The bot deletes the member's HueTweaker color role.
 
 **Syntax:** `/force remove <member>`
 

@@ -24,7 +24,7 @@ layout:
 
 # check
 
-Show a color in HEX, RGB, HSL and CMYK, with a preview image and up to 5 similar CSS color names. Your color doesn't change.
+The result has a preview image and up to 5 similar CSS color names. Your color doesn't change.
 
 **Syntax:** `/check <color>`
 

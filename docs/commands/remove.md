@@ -24,7 +24,7 @@ layout:
 
 # remove
 
-Remove your username color. The bot deletes your HueTweaker color role. Your other roles stay.
+The bot deletes your HueTweaker color role. Your other roles stay.
 
 **Syntax:** `/remove`
 
