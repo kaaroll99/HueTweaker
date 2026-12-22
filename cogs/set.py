@@ -70,12 +70,13 @@ class SetCog(BaseCog):
         color: str,
         secondary_color: Optional[str],
     ) -> None:
-        """Run the shared flow of ``/set``, ``/gradient``, ``/holographic`` and picks in ``/colors`` and ``/find``.
+        """Run the shared flow of ``/set``, ``/gradient``, ``/holographic`` and every menu using ``set_flow``.
 
         Parse the input, check access, ask for confirmation with a preview, apply the color and
         reply with the result. A solid color counts against the free quota on Accept.
         """
-        docs_page = f"commands/{command_name}"
+        # "suggest" (🌈 Make it a gradient) is a button, not a command with its own page.
+        docs_page = "commands/gradient" if command_name == "suggest" else f"commands/{command_name}"
         log_color = f"{color}" + (f", {secondary_color}" if secondary_color else "")
 
         try:
@@ -157,8 +158,8 @@ class SetCog(BaseCog):
             view = Layout.from_result(self.msg, result, member.id, description)
             await self.respond(interaction, view)
 
-        except ValueError:
-            await self.respond(interaction, GlobalLayout(self.msg, self.msg['color_format'], docs_page))
+        except ValueError as e:
+            await self.respond(interaction, GlobalLayout(self.msg, self.input_error(e), docs_page))
             logger.info("%s[%s] issued bot command: /%s (invalid format)", interaction.user.name, interaction.user.id, command_name)
 
         except Exception as e:
@@ -196,7 +197,7 @@ class SetCog(BaseCog):
         retry_after = self.set_quota.retry_after(interaction.user.id)
         if retry_after <= 0 or await self.votes.has_voted(interaction.user.id):
             return ""
-        return self.msg['tip_set_limit'].format(time=f"<t:{int(time.time() + retry_after)}:R>", **await self.tip_mentions())
+        return self.msg['tip_set_limit'].format(time=f"<t:{int(time.time() + retry_after)}:R>")
 
 
 async def setup(bot: commands.Bot) -> None:

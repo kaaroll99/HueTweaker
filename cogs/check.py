@@ -6,7 +6,7 @@ from discord.ext import commands
 
 from cogs._base import BaseCog
 from utils.color_format import ColorUtils
-from utils.color_parse import MentionedUserHasNoColor, fetch_color_representation
+from utils.color_parse import fetch_color_representation
 from views.check import CheckLayout
 from views.global_view import GlobalLayout
 
@@ -70,11 +70,8 @@ class CheckCog(BaseCog):
                                on_set=on_set, tip=await self.random_tip(interaction, "check", shown))
             await interaction.followup.send(view=view, file=file, ephemeral=True)
 
-        except MentionedUserHasNoColor:
-            await self.respond(interaction, GlobalLayout(self.msg, self.msg['force_remove_no_color'], docs_page))
-
-        except ValueError:
-            await self.respond(interaction, GlobalLayout(self.msg, self.msg['check_color_format'], docs_page))
+        except ValueError as e:
+            await self.respond(interaction, GlobalLayout(self.msg, self.input_error(e, "color_format_solid"), docs_page))
 
         except Exception as e:
             await self.respond(interaction, GlobalLayout(self.msg, self.describe_error(e), docs_page))

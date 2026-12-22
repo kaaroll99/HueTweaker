@@ -7,6 +7,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from utils.color_format import Colors, color_presets
+from utils.color_parse import MentionedUserHasNoColor
 from views.cooldown import CooldownLayout
 from views.global_view import GlobalLayout, error_description
 
@@ -128,6 +129,19 @@ class BaseCog(commands.Cog):
             await interaction.followup.send(view=view, ephemeral=True)
         else:
             await interaction.response.send_message(view=view, ephemeral=True)
+
+    def set_flow(self, source: str):
+        """Return ``on_set(interaction, color, secondary=None)`` for the menus that pick a new color.
+
+        It runs the full /set flow: access gate, preview, free limit, history and Undo.
+        """
+        async def on_set(interaction: discord.Interaction, color: str, secondary: str | None = None) -> None:
+            await self.bot.get_cog("SetCog")._apply_color(interaction, source, color, secondary)
+        return on_set
+
+    def input_error(self, error: ValueError, key: str = "color_format") -> str:
+        """Return the text for rejected color input; ``key`` is the message with the formats the command takes."""
+        return self.msg["user_no_color" if isinstance(error, MentionedUserHasNoColor) else key]
 
     def describe_error(self, error: Exception) -> str:
         """Return the user-facing text for a failed color operation (role, Discord or other error)."""

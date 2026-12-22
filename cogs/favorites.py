@@ -39,8 +39,8 @@ class FavoritesCog(BaseCog):
             description = await self.add_tip(interaction, description, "favorites add", colors)
             await self.respond(interaction, GlobalLayout(self.msg, description, DOCS_ADD))
 
-        except ValueError:
-            await self.respond(interaction, GlobalLayout(self.msg, self.msg['color_format'], DOCS_ADD))
+        except ValueError as e:
+            await self.respond(interaction, GlobalLayout(self.msg, self.input_error(e), DOCS_ADD))
             logger.info("%s[%s] issued bot command: /favorites add (invalid format)", interaction.user.name, interaction.user.id)
 
         except Exception as e:

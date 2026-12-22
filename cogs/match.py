@@ -36,8 +36,8 @@ class MatchCog(BaseCog):
             entries = [*colors, (colors[0], colors[1])] if len(colors) >= 2 else colors
             image = ColorUtils.generate_color_list_image(interaction.user.display_name, entries)
             file = discord.File(fp=ColorUtils.to_bytes(image), filename="color_match.png")
-            view = MatchView(self.msg, self.msg['match_title'], self.bot, file, entries,
-                             author_id=interaction.user.id, docs_page=docs_page)
+            view = MatchView(self.msg, self.msg['match_title'], file, entries,
+                             author_id=interaction.user.id, docs_page=docs_page, on_set=self.set_flow("match"))
             await interaction.followup.send(view=view, file=file, ephemeral=True)
 
         except Exception as e:
@@ -73,12 +73,12 @@ class MatchCog(BaseCog):
             image = ColorUtils.generate_preset_book_image(rows)
             file = discord.File(fp=ColorUtils.to_bytes(image), filename="color_harmony.png")
             description = self.msg['harmony_title'].format(format_color_label(base))
-            view = MatchView(self.msg, description, self.bot, file, entries,
-                             author_id=interaction.user.id, docs_page=docs_page, source="harmony")
+            view = MatchView(self.msg, description, file, entries,
+                             author_id=interaction.user.id, docs_page=docs_page, on_set=self.set_flow("harmony"))
             await interaction.followup.send(view=view, file=file, ephemeral=True)
 
-        except ValueError:
-            await self.respond(interaction, GlobalLayout(self.msg, self.msg['color_format'], docs_page))
+        except ValueError as e:
+            await self.respond(interaction, GlobalLayout(self.msg, self.input_error(e, "color_format_solid"), docs_page))
 
         except Exception as e:
             await self.respond(interaction, GlobalLayout(self.msg, self.describe_error(e), docs_page))

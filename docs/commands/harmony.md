@@ -26,7 +26,8 @@ Press a numbered button to set that color or gradient.
 
 **Good to know:**
 
-* The 🌈 gradient buttons need Server Boost and a [top.gg vote](../main/voting.md), like [`/gradient`](gradient.md). Solid colors are free.
+* Setting a color works like [`/set`](set.md): you confirm a preview first, and it counts toward the same [free limit](../main/voting.md).
+* The 🌈 gradient buttons need Server Boost and a [top.gg vote](../main/voting.md), like [`/gradient`](gradient.md).
 * Only the hue changes, so the suggestions are as light and as saturated as your color.
 * Gray, black and white have no hue, so they have no harmonies.
 * Cooldown: 10 seconds.

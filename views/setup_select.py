@@ -56,7 +56,7 @@ class SetupView(discord.ui.LayoutView):
         has_row = bool(self.colors_data)
         if not has_row:
             create_button = Button(
-                label="Create color list",
+                label="Create server palette",
                 style=discord.ButtonStyle.primary,
                 emoji="<:star:1362879443625971783>",
                 custom_id="create_button")
@@ -64,7 +64,7 @@ class SetupView(discord.ui.LayoutView):
             container.add_item(discord.ui.ActionRow(create_button, docs_button))
         else:
             edit_button = Button(
-                label="Add/Edit color on list",
+                label="Add or edit a color",
                 style=discord.ButtonStyle.primary,
                 emoji="<:star:1362879443625971783>",
                 custom_id="edit_color")
@@ -83,7 +83,7 @@ class SetupView(discord.ui.LayoutView):
                 await self.db.create(model.Select, {"server_id": interaction.guild.id})
             await refresh_setup_view(interaction, self.bot)
         except Exception as e:
-            logger.error("Error creating color list for guild %s: %r", interaction.guild.id, e)
+            logger.error("Error creating the palette for guild %s: %r", interaction.guild.id, e)
             await interaction.response.edit_message(view=_error_view(error_description(self.msg, e)))
 
     async def edit_color_callback(self, interaction: discord.Interaction):
@@ -151,7 +151,7 @@ class ColorSelectionModal(Modal):
             await refresh_setup_view(interaction, self.bot)
 
         except ValueError:
-            await refresh_setup_view(interaction, self.bot, warning=self.msg['color_format'])
+            await refresh_setup_view(interaction, self.bot, warning=self.msg['color_format_palette'])
 
         except Exception as e:
             logger.critical("%s[%s] raise critical exception - %r", interaction.user.name, interaction.user.id, e)

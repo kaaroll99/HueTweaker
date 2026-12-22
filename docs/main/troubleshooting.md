@@ -17,7 +17,7 @@ When this happens, the bot says so under the result and names the role that cove
 
 ## "The bot does not have permissions to perform this operation"
 
-The bot needs the **Manage Roles** permission and can only manage roles **below its own highest role**. In **Server Settings → Roles**, drag the **HueTweaker** role above the color roles, then try again.
+The bot needs the **Manage Roles** permission and can only manage roles **below its own highest role**. In **Server Settings → Roles**, turn that permission on and drag the **HueTweaker** role above the color roles, then try again.
 
 <div align="left"><figure><img src="../.gitbook/assets/troubleshooting-bot-too-low.png" alt="A color role above the bot's role can't be changed by the bot" width="600"><figcaption></figcaption></figure></div>
 
@@ -27,7 +27,7 @@ Each member with a color has their own role, and Discord allows at most 250 role
 
 ## I can't change my color anymore
 
-Without a vote, `/set` allows **2 changes per 30 minutes** (no limit during the first 12 hours after the bot joins a server). The bot shows when your next free change is available. [Voting on top.gg](voting.md) removes the limit for 12 hours.
+Without a vote you can set a new color **2 times per 30 minutes** (no limit during the first 12 hours after the bot joins a server). The bot shows when your next free change is available. [Voting on top.gg](voting.md) removes the limit for 12 hours.
 
 ## Gradients or holographic don't work
 
@@ -36,11 +36,15 @@ Gradients, presets and holographic need two things:
 * **Server Boost.** Gradient role colors are a Discord boost perk. Without it, voting doesn't help.
 * **A top.gg vote** from you. See [Voting](voting.md).
 
-## "Incorrect color format or the selected user does not have the color set"
+## "Incorrect color format"
 
 * Check the [color formats](colors.md#color-formats).
 * If you only know the color's name, e.g. `blood red`, use [`/find`](../commands/find.md).
-* When copying with `@user`, that user must have a HueTweaker color.
+* Gradient presets like `sunset` don't work in [`/check`](../commands/check.md) and [`/harmony`](../commands/harmony.md).
+
+## "This member has no HueTweaker color"
+
+You can copy or check only a color set with HueTweaker. A color that comes from another role doesn't count.
 
 ## I don't see the bot's commands
 

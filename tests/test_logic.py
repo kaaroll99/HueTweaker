@@ -146,6 +146,74 @@ def test_tips():
     assert not {"gradient", "holographic"} & set(tip_pool("set", (1, 2, 3), True))
 
 
+def test_help_covers_every_command():
+    import importlib
+    from pathlib import Path
+    import discord
+    from discord import app_commands
+    from utils.data_loader import load_yml
+    from views.help import HelpSelect
+
+    top = []
+    for path in Path("cogs").glob("[!_]*.py"):
+        module = importlib.import_module(f"cogs.{path.stem}")
+        for cls in vars(module).values():
+            if isinstance(cls, type) and cls.__module__ == module.__name__:
+                top += getattr(cls, "__cog_app_commands__", [])
+    leaves = [leaf for cmd in top for leaf in (cmd.commands if isinstance(cmd, app_commands.Group) else [cmd])]
+
+    async def menu():
+        return {option.value: option.label for option in HelpSelect({}, {}).children[0].options}
+
+    help_data = load_yml("assets/help_commands.yml")
+    assert asyncio.run(menu()) == {key: "/" + entry["name"] for key, entry in help_data.items()}
+    assert {entry["name"] for entry in help_data.values()} == {leaf.qualified_name for leaf in leaves}
+    assert all(Path(f"docs/commands/{entry['docs']}.md").exists() for entry in help_data.values())
+
+    # Admin commands stay hidden from members, also in direct messages.
+    hidden = {cmd.name for cmd in top if cmd.guild_only and cmd.default_permissions == discord.Permissions(administrator=True)}
+    assert hidden == {"force", "setup", "refactor"}
+
+
+def test_color_input_errors():
+    from types import SimpleNamespace
+    from cogs._base import BaseCog
+    from utils.color_parse import MentionedUserHasNoColor
+    from utils.data_loader import load_yml
+    messages = load_yml("assets/messages.yml")
+    cog = BaseCog(SimpleNamespace(db=None, messages=messages, votes=None))
+    assert cog.input_error(MentionedUserHasNoColor()) == messages["user_no_color"]
+    assert cog.input_error(MentionedUserHasNoColor(), "color_format_solid") == messages["user_no_color"]
+    assert "sunset" in cog.input_error(ValueError())
+    assert "sunset" not in cog.input_error(ValueError(), "color_format_solid")  # /check and /harmony take no presets
+
+
+def test_suggested_colors_run_the_set_flow():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from cogs._base import BaseCog
+    from views.match import MatchView
+
+    async def check():
+        set_cog = SimpleNamespace(_apply_color=AsyncMock())
+        cog = BaseCog(SimpleNamespace(db=None, messages={}, votes=None, get_cog=lambda name: set_cog))
+        view = MatchView({"revert_not_author": "no"}, "text", SimpleNamespace(filename="a.png"), [0xFF, (0xFF, 0xFF00)],
+                         author_id=1, docs_page="commands/harmony", on_set=cog.set_flow("harmony"))
+        solid, gradient = [item for item in view.walk_children() if getattr(item, "label", None) in ("1", "2")]
+
+        stranger = SimpleNamespace(user=SimpleNamespace(id=2), response=SimpleNamespace(send_message=AsyncMock()))
+        await solid.callback(stranger)
+        assert stranger.response.send_message.await_count == 1 and set_cog._apply_color.await_count == 0
+
+        author = SimpleNamespace(user=SimpleNamespace(id=1))
+        await solid.callback(author)
+        await gradient.callback(author)
+        assert [call.args for call in set_cog._apply_color.await_args_list] == [
+            (author, "harmony", "0000ff", None), (author, "harmony", "0000ff", "00ff00")]
+
+    asyncio.run(check())
+
+
 def test_color_picker_modal():
     from core.cogs.dev import ColorPickerModal
 

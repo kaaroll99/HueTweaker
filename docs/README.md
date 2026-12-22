@@ -52,7 +52,7 @@ Color not showing or an error? See [Troubleshooting](main/troubleshooting.md).
 * 🖼️ Colors that match your avatar, and color harmonies for any color ([`/harmony`](commands/harmony.md)).
 * 🔤 Find a color by its name in English, Spanish or Portuguese ([`/find`](commands/find.md)).
 * 🖱️ Right-click a member → **Apps** → **Copy color** or **Check color**.
-* 🗂️ A server color list members pick from.
+* 🗂️ A server palette: colors and gradients prepared by admins ([`/select`](commands/select.md)).
 * ⭐ Personal favorite colors and color history.
 * 🔎 Color info: HEX, RGB, HSL, CMYK and similar color names.
 * ⚙️ Admin tools: set or remove a member's color, choose where color roles sit.

@@ -27,7 +27,7 @@ tip_check: "-# 💡 {check} shows any color in HEX, RGB, HSL and CMYK, with simi
 tip_harmony: "-# 💡 Building a look? {harmony} suggests colors and gradients that go well with any color."
 tip_find: "-# 💡 Know the name but not the code? {find} finds colors like `blood red` or `lilac`."
 tip_random: "-# 💡 Feeling lucky? {set} `random` picks a color for you."
-tip_set_limit: "-# 💡 That was your last free {set} for now, the next one unlocks {time}. A vote on top.gg lifts the limit."
+tip_set_limit: "-# 💡 That was your last free color change for now, the next one unlocks {time}. A vote on top.gg lifts the limit."
 
 
 #welcome (sent once when the bot joins a server, cogs/joinListener.py)
@@ -51,9 +51,9 @@ color_remove: "### <:ok:1362879418640498748> Color has been removed"
 color_remove_no_color: "### <:warn:1362879461468672130> No color to remove"
 
 #select
-select_set: "### <:ok:1362879418640498748> Your color has been set to the preset __{}__"
-select_no_colors: "<:warn:1362879461468672130> **There are no preset colors configured on this server yet.**"
-available_colors: "<:star:1362879443625971783> Available colors to select:"
+select_set: "### <:ok:1362879418640498748> Your color has been set to __{}__ from the server palette"
+select_no_colors: "<:warn:1362879461468672130> **This server has no palette yet.** An admin can create one with `/setup select`."
+available_colors: "<:star:1362879443625971783> Server palette:"
 
 #vote
 vote_set_limit: |
@@ -141,7 +141,6 @@ force_set_black: "### <:ok:1362879418640498748> Color has been set for {} to __{
 
 #force remove
 force_remove_remove: "### <:ok:1362879418640498748> Color has been removed for {}"
-force_remove_no_color: "### <:warn:1362879461468672130> The user with the given name did not have the color set."
 
 #refactor (temporary)
 refactor_done: |
@@ -194,23 +193,37 @@ help_desc: |
   <:star:1362879443625971783> Online on `{}` servers.
   <:star:1362879443625971783> Created by `@kaaroll99`
 
+  **Set a color:** `/set`, `/gradient`, `/holographic`, `/select`, `/remove`
+  **Find a color:** `/match`, `/harmony`, `/colors`, `/find`, `/check`
+  **Keep your colors:** `/favorites add`, `/favorites list`, `/history`
+  **For admins:** `/force`, `/setup`, `/refactor`
+  **Right-click a member → Apps:** Copy color, Check color
+
   **<:bubble:1362879391423533226> Select one of the available commands from the list to learn more.**
 com_syntax: "<:star:1362879443625971783> Command syntax:"
 com_example: "<:star:1362879443625971783> Command example:"
 
 #exceptions
 exception: "### <:warn:1362879461468672130> The bot encountered an unexpected error."
+# Rejected color input (BaseCog.input_error): color_format where presets work, _solid for /check and /harmony,
+# _palette for the /setup select form
 color_format: |
-  ### <:warn:1362879461468672130> Incorrect color format or the selected user does not have the color set
+  ### <:warn:1362879461468672130> Incorrect color format
 
-  Use a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk, __random__ or a preset (__sunset__). Only know the name? Try `/find blood red`. [All formats](https://huetweaker.gitbook.io/docs/main/colors#color-formats)
+  Use a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk, __random__, @user or a preset (__sunset__). Only know the name? Try `/find blood red`. [All formats](https://huetweaker.gitbook.io/docs/main/colors#color-formats)
+color_format_solid: |
+  ### <:warn:1362879461468672130> Incorrect color format
+
+  Use a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk, __random__ or @user. Gradient presets don't work here. Only know the name? Try `/find blood red`. [All formats](https://huetweaker.gitbook.io/docs/main/colors#color-formats)
+color_format_palette: |
+  ### <:warn:1362879461468672130> Nothing was changed
+
+  Enter a position from 1 to 10 and a color: a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk or a preset (__sunset__). __random__ and @user don't work here.
+user_no_color: "### <:warn:1362879461468672130> This member has no HueTweaker color"
 err_50013: |
   ### <:warn:1362879461468672130> The bot does not have permissions to perform this operation.
 
-  Error may have been caused by misconfiguration of top-role bot (`/setup toprole`).
-  Notify the server administrator of the occurrence of this error.
-
-  <:bubble:1362879391423533226> Use the `/help` command to learn how to properly configure top role.
+  An admin can fix it in **Server Settings → Roles**: turn on **Manage Roles** for the bot's role and drag that role above the color roles. [More help](https://huetweaker.gitbook.io/docs/main/troubleshooting)
 
 err_role_limit: |
   ### <:warn:1362879461468672130> This server has reached Discord's limit of 250 roles.
@@ -218,23 +231,14 @@ err_role_limit: |
   Ask an administrator to delete unused roles (or run `/force purge`) before setting a new color.
 
 err_670006: |
-  <:warn:1362879461468672130> **This server does not have username color gradients enabled (required Nitro boost feature is missing).**
+  <:warn:1362879461468672130> **Gradients and holographic aren't available on this server.**
 
-  Please contact server administrators or ensure that the server has the necessary features enabled.
+  They need Server Boost: Discord unlocks gradient role colors on boosted servers.
 
 err_http: |
-  <:warn:1362879461468672130> A Discord API error occurred, so I couldn't complete the action.**
+  <:warn:1362879461468672130> **A Discord API error occurred, so I couldn't complete the action.**
 
   {} - {}
-check_color_format: |
-  <:warn:1362879461468672130> **Incorrect color format**
-
-  **Correct formats:**
-  * 9932f0
-  * rgb(153, 50, 240)
-  * hsl(272.53, 86.36%, 56.86%)
-  * cmyk(36.25%, 79.17%, 0.00%, 5.88%)
-  * [CSS color](https://huetweaker.gitbook.io/docs/main/colors)
 cool_down: |
   **<:warn:1362879461468672130> Please wait a moment.**
   **You can try again <t:{}:R>.**
@@ -259,7 +263,7 @@ setup_select_embed_desc: |
   <:bubble:1362879391423533226> Use the button below to add or edit colors: a HEX code, a CSS name, two colors for a gradient, or a preset name (e.g. sunset).
   <:bubble:1362879391423533226> Gradients work only on servers with Server Boost (gradient role colors).
   <:bubble:1362879391423533226> Using the index number for an existing color will overwrite it.
-  <:bubble:1362879391423533226> To remove an item from the list, leave the color field in the form blank.
+  <:bubble:1362879391423533226> To remove a color from the palette, leave the color field in the form blank.
 setup_select_form_title: "Color edit form"
 setup_select_form_pl_index: "1"
 setup_select_form_index: "Index number to edit, e.g. 1, 2..., 10"

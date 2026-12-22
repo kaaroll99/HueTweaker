@@ -19,7 +19,7 @@ Every command that takes a color accepts any of these:
 Discord treats pure black `#000000` as "no color", so HueTweaker sets `#000001` instead. It looks the same.
 {% endhint %}
 
-\* Presets work in [`/set`](../commands/set.md), [`/gradient`](../commands/gradient.md), [`/favorites add`](../commands/favorites-add.md), [`/setup select`](../commands/setup-select.md) and [`/force set`](../commands/force-set.md), not in [`/check`](../commands/check.md). Using one needs Server Boost and a [vote](voting.md).
+\* Presets work in [`/set`](../commands/set.md), [`/gradient`](../commands/gradient.md), [`/favorites add`](../commands/favorites-add.md), [`/setup select`](../commands/setup-select.md) and [`/force set`](../commands/force-set.md), not in [`/check`](../commands/check.md) and [`/harmony`](../commands/harmony.md). Using one needs Server Boost and a [vote](voting.md).
 
 `random` and `@user` don't work in [`/setup select`](../commands/setup-select.md). Copying only works when the other user has a HueTweaker color. All presets are listed in [`/colors`](../commands/colors.md) → **Gradients**.
 

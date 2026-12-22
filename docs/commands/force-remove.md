@@ -30,7 +30,7 @@ Administrators only.
 
 Remove another member's username color. The bot deletes their HueTweaker color role.
 
-**Syntax:** `/force remove <username>`
+**Syntax:** `/force remove <member>`
 
 **Example:** `/force remove @kaaroll99`
 

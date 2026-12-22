@@ -63,5 +63,3 @@ Set or change your username color. The bot shows a preview and applies the color
 ## Bot response
 
 <figure><img src="../.gitbook/assets/image (83).png" alt="Preview with Accept and Cancel"><figcaption></figcaption></figure>
-
-<div align="left"><figure><img src="../.gitbook/assets/image.png" alt="Color set"><figcaption></figcaption></figure></div>

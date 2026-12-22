@@ -10,6 +10,7 @@ Show your favorite colors and gradients with a preview of your name in each.
 **Good to know:**
 
 * Add favorites with [`/favorites add`](favorites-add.md).
+* A favorite is set right away and doesn't count toward the [free limit](../main/voting.md).
 * A gradient or holographic favorite needs Server Boost on this server and your [vote](../main/voting.md). On a server without Server Boost, the bot tells you that gradients aren't available there; your favorite stays on the list.
 * Cooldown: 10 seconds.
 

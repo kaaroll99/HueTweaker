@@ -17,19 +17,13 @@ logger = logging.getLogger(__name__)
 
 class ColorsCog(BaseCog):
 
-    def _set_flow(self, source: str):
-        """Return ``on_set(interaction, color)`` running the full /set flow: preview, limits, history, Undo."""
-        async def on_set(interaction: discord.Interaction, color: str) -> None:
-            await self.bot.get_cog("SetCog")._apply_color(interaction, source, color, None)
-        return on_set
-
     @app_commands.command(name="colors", description="Browse gradient presets and CSS color names with their HEX codes")
     @app_commands.checks.cooldown(1, 10.0, key=lambda i: (i.guild_id, i.user.id))
     async def colors(self, interaction: discord.Interaction) -> None:
         docs_page = "commands/colors"
         try:
             await interaction.response.defer(ephemeral=True)
-            on_set = self._set_flow("colors") if interaction.guild is not None else None
+            on_set = self.set_flow("colors") if interaction.guild is not None else None
             view = ColorBookView(self.msg, CHRISTMAS, interaction.user.id, on_set=on_set)
             await interaction.followup.send(view=view, file=view.file, ephemeral=True)
 
@@ -56,9 +50,8 @@ class ColorsCog(BaseCog):
             rows = [(f"{i}. {match}", color) for i, (match, color) in enumerate(matches, start=1)]
             image = ColorUtils.generate_color_book_image(rows)
             file = discord.File(fp=ColorUtils.to_bytes(image), filename="color_find.png")
-            view = MatchView(self.msg, self.msg['find_title'], self.bot, file, [color for _, color in matches],
-                             author_id=interaction.user.id, docs_page=docs_page, source="find",
-                             on_set=self._set_flow("find"))
+            view = MatchView(self.msg, self.msg['find_title'], file, [color for _, color in matches],
+                             author_id=interaction.user.id, docs_page=docs_page, on_set=self.set_flow("find"))
             await interaction.followup.send(view=view, file=file, ephemeral=True)
 
         except Exception as e:

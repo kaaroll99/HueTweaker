@@ -5,7 +5,7 @@ You can choose which roles and channels can use HueTweaker's commands. Open **Se
 <figure><img src="../.gitbook/assets/image (14).png" alt="Integrations tab with HueTweaker"><figcaption></figcaption></figure>
 
 {% hint style="warning" %}
-Administrators can always use every command.
+Administrators can always use every command. Admin commands (`/force`, `/setup`, `/refactor`) are hidden from other members and work only for administrators, even if you allow them for another role here.
 {% endhint %}
 
 ## Only for selected roles

@@ -15,6 +15,7 @@ from utils.role_manager import (TOPROLE_MODE_AUTO, ApplyResult, ColorChangedSinc
 from utils.vote_manager import UsageQuota
 from views.cooldown import CooldownLayout
 from views.global_view import GlobalLayout, error_description, gradient_gate, make_invite_button, safe_defer
+from views.match import MatchView
 
 logger = logging.getLogger(__name__)
 
@@ -221,15 +222,14 @@ class Layout(discord.ui.LayoutView):
                 pass
 
     async def _on_gradient(self, interaction: discord.Interaction):
-        """Show gradients that start with this color; setting one goes through ``gradient_gate`` (vote)."""
+        """Show gradients that start with this color; setting one runs the /set flow (vote, preview)."""
         if await self._reject_other_user(interaction):
             return
-        from views.match import MatchView  # views.match imports this module
-
         image = ColorUtils.generate_color_list_image(interaction.user.display_name, self.gradient_entries)
         file = discord.File(fp=ColorUtils.to_bytes(image), filename="gradient_suggestions.png")
-        view = MatchView(self.msg, self.msg['gradient_suggest_title'], interaction.client, file, self.gradient_entries,
-                         author_id=self.author_id, docs_page="commands/gradient", source="suggest")
+        view = MatchView(self.msg, self.msg['gradient_suggest_title'], file, self.gradient_entries,
+                         author_id=self.author_id, docs_page="commands/gradient",
+                         on_set=interaction.client.get_cog("SetCog").set_flow("suggest"))
         await interaction.response.send_message(view=view, file=file, ephemeral=True)
         logger.info("%s[%s] opened gradient suggestions for %s", interaction.user.name, interaction.locale,
                     format_colors_label(*self.set_colors))
@@ -281,7 +281,9 @@ async def apply_from_button(
     success_key: str,
     require_vote: bool = True,
 ) -> None:
-    """Apply a color picked with a button or menu (palette, favorites, history, ``/match``).
+    """Apply a color the user already has or an admin prepared (favorites, history, palette) right away.
+
+    New colors go through ``BaseCog.set_flow`` instead, with a preview and the free limit.
 
     ``view`` provides ``msg``, ``bot``, ``author_id`` and ``docs_page``. A gradient goes through
     ``gradient_gate``; the result is sent as a ``Layout`` with Undo.

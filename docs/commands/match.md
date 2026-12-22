@@ -14,5 +14,6 @@ Get username colors that match your avatar. The bot finds up to 4 main colors of
 **Good to know:**
 
 * Colors that would be hard to read on Discord's dark theme (very dark ones) are left out.
-* The 🌈 gradient button needs Server Boost and a [top.gg vote](../main/voting.md), like [`/gradient`](gradient.md). Solid colors are free.
+* Setting a color works like [`/set`](set.md): you confirm a preview first, and it counts toward the same [free limit](../main/voting.md).
+* The 🌈 gradient button needs Server Boost and a [top.gg vote](../main/voting.md), like [`/gradient`](gradient.md).
 * Cooldown: 10 seconds.

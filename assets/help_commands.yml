@@ -78,6 +78,8 @@ match:
     ### How to use:
       - Press a numbered button to set that color.
       - Press the 🌈 button to set the gradient (needs Server Boost and a top.gg vote).
+    ### Notes:
+      - Setting works like `/set`: a preview to confirm and the same free limit.
   usage: /match
   example: /match
   docs: match
@@ -96,6 +98,7 @@ harmony:
       - Press 🌈 6 (your color + complementary) or 🌈 7 (analogous) to set a gradient
         (needs Server Boost and a top.gg vote).
     ### Notes:
+      - Setting works like `/set`: a preview to confirm and the same free limit.
       - Gray, black and white have no hue, so they have no harmonies.
   usage: /harmony <color>
   example: |
@@ -119,12 +122,13 @@ remove:
 select:
   name: select
   desc: >-
-    Pick one of the colors or gradients prepared on your server. The bot shows your name in
+    Pick a color or gradient from the server palette. The bot shows your name in
     each of them; choose one from the menu.
 
     ### Notes:
-      - An admin sets the list up with `/setup select` (up to 10 positions).
-      - Gradients from the list need Server Boost on the server, but no vote.
+      - An admin sets the palette up with `/setup select` (up to 10 positions).
+      - Palette gradients need Server Boost on the server, but no vote.
+      - Palette colors are set right away and don't count toward the `/set` limit.
   usage: /select
   example: /select
   docs: select
@@ -231,16 +235,6 @@ favoriteslist:
   example: /favorites list
   docs: favorites-list
 
-### VOTE ###
-vote:
-  name: vote
-  desc: >-
-    Displays the URL for voting.
-
-  usage: /vote
-  example: /vote
-  docs: vote
-
 ### FORCESET ###
 forceset:
   name: force set
@@ -249,12 +243,12 @@ forceset:
     Administrators only.
 
     ### Parameters:
-      <username> - the member.
+      <member> - the member.
       <color> - any color format, or a preset name (`sunset`, `holographic`).
       [secondary_color] - optional, makes a gradient.
     ### Notes:
       - No vote and no `/set` limit. A gradient still needs Server Boost.
-  usage: /force set <username> <color> [secondary_color]
+  usage: /force set <member> <color> [secondary_color]
   example: |
     - /force set @kaaroll99 f5df4d
     - /force set @kaaroll99 royalblue tomato
@@ -262,22 +256,22 @@ forceset:
 
 ### FORCEREMOVE ###
 forceremove:
-  name: forceremove
+  name: force remove
   desc: >-
-    Remove another user's username color. The bot will remove/unassign the bot-managed
-    color role from the selected user and delete that role if it exists. This command
+    Remove another member's username color. The bot will remove/unassign the bot-managed
+    color role from the selected member and delete that role if it exists. This command
     requires administrator privileges.
 
     ### Parameters:
-    <user_name> - Name of the selected user
+    <member> - the member.
 
-  usage: /force remove <user_name>
+  usage: /force remove <member>
   example: /force remove @kaaroll99
   docs: force-remove
 
 ### FORCEPURGE ###
 forcepurge:
-  name: forcepurge
+  name: force purge
   desc: >-
     Delete every HueTweaker-created color role from the server. The command
     opens a confirmation dialog; after confirming, the bot reports how many roles were deleted
@@ -338,10 +332,10 @@ toprole:
 setupselect:
   name: setup select
   desc: >-
-    Set up the list of colors members can pick with `/select` (up to 10 positions).
+    Set up the server palette: colors and gradients members can pick with `/select` (up to 10 positions).
 
     ### How to use:
-      1. Press **Create color list** (first time) or **Add/Edit color on list**.
+      1. Press **Create server palette** (first time) or **Add or edit a color**.
       2. Enter the position (1-10) and a color: HEX, CSS name, rgb/hsl/cmyk, or a preset name
          (e.g. `sunset`, `holographic`).
       3. Fill in the second color to make a gradient. Leave the color empty to clear the position.
@@ -350,3 +344,18 @@ setupselect:
   usage: /setup select
   example: /setup select
   docs: setup-select
+
+### REFACTOR (temporary) ###
+refactor:
+  name: refactor
+  desc: >-
+    Rename old color roles named `color-<USER_ID>` to member names (`🎨 <display name>`) at once, and
+    delete old color roles of members who left. Administrators only.
+
+    ### Notes:
+      - Temporary command. Without it, an old role is renamed when its owner changes color.
+      - Colors and role positions don't change.
+      - Can be used once per 5 minutes on a server.
+  usage: /refactor
+  example: /refactor
+  docs: refactor

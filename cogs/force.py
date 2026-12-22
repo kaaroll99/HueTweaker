@@ -19,16 +19,17 @@ logger = logging.getLogger(__name__)
 
 class ForceCog(BaseCog):
 
-    group = app_commands.Group(name="force", description="Modify the color of specific user")
+    group = app_commands.Group(name="force", description="Set or remove members' colors", guild_only=True,
+                               default_permissions=discord.Permissions(administrator=True))
 
     @group.command(name="set", description="Set a member's color or gradient")
     @app_commands.checks.has_permissions(administrator=True)
     @app_commands.checks.cooldown(1, 10.0, key=lambda i: (i.guild_id, i.user.id))
-    @app_commands.describe(username="Username",
+    @app_commands.describe(member="Member whose color to set",
                            color="HEX, CSS name, rgb/hsl/cmyk, random, @user or a preset (sunset, holographic)",
                            secondary_color="Secondary color for gradient (optional)")
     @app_commands.guild_only()
-    async def forceset(self, interaction: discord.Interaction, username: discord.Member, color: str, secondary_color: str = None) -> None:
+    async def forceset(self, interaction: discord.Interaction, member: discord.Member, color: str, secondary_color: str = None) -> None:
         docs_page = "commands/force-set"
         log_color = f"{color}" + (f", {secondary_color}" if secondary_color else "")
         try:
@@ -39,7 +40,7 @@ class ForceCog(BaseCog):
             label = format_colors_label(*colors)
 
             result = await apply_color_role(
-                interaction.guild, username, primary_val, secondary_val, self.db, interaction.client.user.id,
+                interaction.guild, member, primary_val, secondary_val, self.db, interaction.client.user.id,
                 tertiary_val=tertiary_val,
             )
 
@@ -47,16 +48,16 @@ class ForceCog(BaseCog):
                 description = self.msg['color_same']
             else:
                 template = self.msg['force_set_black'] if is_black else self.msg['force_set_set']
-                description = template.format(username.name, label)
-                await update_history(self.db, username.id, interaction.guild.id, *colors)
+                description = template.format(member.name, label)
+                await update_history(self.db, member.id, interaction.guild.id, *colors)
                 recorder.color(interaction, "force set", colors)
 
-            description += await hidden_warning(self.db, self.msg, username, result)
+            description += await hidden_warning(self.db, self.msg, member, result)
             view = Layout.from_result(self.msg, result, interaction.user.id, description, owner_buttons=False)
             await self.respond(interaction, view)
 
-        except ValueError:
-            await self.respond(interaction, GlobalLayout(self.msg, self.msg['color_format'], docs_page))
+        except ValueError as e:
+            await self.respond(interaction, GlobalLayout(self.msg, self.input_error(e), docs_page))
             logger.info("%s[%s] issued bot command: /force set (invalid format)", interaction.user.name, interaction.user.id)
 
         except Exception as e:
@@ -67,19 +68,19 @@ class ForceCog(BaseCog):
             logger.info("%s[%s] issued bot command: /force set %s", interaction.user.name, interaction.locale, log_color)
 
     @group.command(name="remove", description="Remove a member's color")
-    @app_commands.describe(username="Username")
+    @app_commands.describe(member="Member whose color to remove")
     @app_commands.checks.cooldown(1, 10.0, key=lambda i: (i.guild_id, i.user.id))
     @app_commands.checks.has_permissions(administrator=True)
     @app_commands.guild_only()
-    async def forceremove(self, interaction: discord.Interaction, username: discord.Member) -> None:
+    async def forceremove(self, interaction: discord.Interaction, member: discord.Member) -> None:
         docs_page = "commands/force-remove"
         try:
             await interaction.response.defer(ephemeral=True)
-            removed = await remove_color_role(self.db, interaction.guild, username.id)
+            removed = await remove_color_role(self.db, interaction.guild, member.id)
             if removed:
-                description = self.msg['force_remove_remove'].format(username.name)
+                description = self.msg['force_remove_remove'].format(member.name)
             else:
-                description = self.msg['force_remove_no_color']
+                description = self.msg['user_no_color']
             await self.respond(interaction, GlobalLayout(self.msg, description, docs_page))
 
         except Exception as e:
@@ -87,7 +88,7 @@ class ForceCog(BaseCog):
             self.log_command_error(interaction, "force remove", e)
 
         finally:
-            logger.info("%s[%s] issued bot command: /force remove %s", interaction.user.name, interaction.locale, username.name)
+            logger.info("%s[%s] issued bot command: /force remove %s", interaction.user.name, interaction.locale, member.name)
 
     @group.command(name="purge", description="Remove all color roles (irreversible)")
     @app_commands.checks.cooldown(1, 10.0, key=lambda i: (i.guild_id, i.user.id))

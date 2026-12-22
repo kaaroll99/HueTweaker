@@ -1,6 +1,6 @@
 """TEMPORARY: ``/refactor`` renames every legacy ``color-<user_id>`` role of a server at once.
 
-Remove this cog (file + entry in ``bot.py``) once servers have migrated; without it legacy roles
+Remove this cog (file + entries in ``core/bot.py``, ``views/help.py``, ``assets/*.yml`` and docs) once servers have migrated; without it legacy roles
 still migrate one by one on their owner's next color change.
 """
 
@@ -22,6 +22,7 @@ DOCS_PAGE = "commands/refactor"
 class RefactorCog(BaseCog):
 
     @app_commands.command(name="refactor", description="Rename old color-<id> roles to readable member names")
+    @app_commands.default_permissions(administrator=True)
     @app_commands.checks.cooldown(1, 300.0, key=lambda i: i.guild_id)
     @app_commands.checks.has_permissions(administrator=True)
     @app_commands.guild_only()

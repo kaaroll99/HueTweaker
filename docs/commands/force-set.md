@@ -30,9 +30,9 @@ Administrators only.
 
 Set or change another member's username color, solid or gradient. The color is applied right away, without a preview.
 
-**Syntax:** `/force set <username> <color> [secondary_color]`
+**Syntax:** `/force set <member> <color> [secondary_color]`
 
-* `<username>`: the member.
+* `<member>`: the member.
 * `<color>`: any [color format](../main/colors.md#color-formats), or a preset name (`sunset`, `holographic`).
 * `[secondary_color]`: optional, makes a gradient.
 
