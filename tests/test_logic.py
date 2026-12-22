@@ -146,6 +146,22 @@ def test_tips():
     assert not {"gradient", "holographic"} & set(tip_pool("set", (1, 2, 3), True))
 
 
+def test_color_picker_modal():
+    from core.cogs.dev import ColorPickerModal
+
+    async def check():
+        modal = ColorPickerModal()
+        label = modal.to_dict()["components"][0]
+        picker = label["component"]
+        assert (label["type"], picker["type"]) == (18, 28)
+        submitted = {"type": 18, "component": {**picker, "value": 0x5865F2}}
+        modal._refresh(None, [submitted], {})
+        assert modal.color.component.value == 0x5865F2
+        assert ColorPickerModal().color.component.value is None  # no state shared between modals
+
+    asyncio.run(check())
+
+
 if __name__ == "__main__":
     tests = [f for name, f in sorted(globals().items()) if name.startswith("test_")]
     for test in tests:
