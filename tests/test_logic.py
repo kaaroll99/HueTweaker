@@ -162,6 +162,30 @@ def test_color_picker_modal():
     asyncio.run(check())
 
 
+def test_overflow_menu():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    import discord
+    from core.cogs.dev import DevCog, OverflowDemo
+
+    async def check():
+        row = OverflowDemo().to_components()[1]
+        menu = row["components"][0]
+        items = [item for group in menu["groups"] for item in group["components"]]
+        assert (row["type"], menu["type"]) == (1, 25) and len(items) <= 8
+        assert all(("url" in item) != ("custom_id" in item) for item in items)  # a link has no custom_id
+
+        cog = DevCog(SimpleNamespace(messages={}, db=None))
+        for custom_id, replies in [(items[0]["custom_id"], 1), ("undo", 0)]:  # ignores other components
+            send = AsyncMock()
+            await cog.on_interaction(SimpleNamespace(
+                type=discord.InteractionType.component, data={"custom_id": custom_id},
+                response=SimpleNamespace(send_message=send)))
+            assert send.await_count == replies
+
+    asyncio.run(check())
+
+
 if __name__ == "__main__":
     tests = [f for name, f in sorted(globals().items()) if name.startswith("test_")]
     for test in tests:
