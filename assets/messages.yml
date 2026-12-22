@@ -82,6 +82,16 @@ match_title: |
   <:bubble:1362879391423533226> Press a number to set that color, or 🌈 for the two main colors as a gradient.
 match_no_colors: "### <:warn:1362879461468672130> Couldn't find colors in your avatar that would be visible as a username."
 
+#share (📣 Share in this channel under a color result); share_text is public
+share_text: |
+  🎨 {user} is wearing __{color}__
+  -# Want your own color? Use {set}
+share_cooldown: |
+  **<:warn:1362879461468672130> To keep the channel tidy, colors can be shared only once in a while.**
+  **You can share again <t:{}:R>.**
+share_no_permission: "<:warn:1362879461468672130> You can't write in this channel, so your color can't be shared here."
+share_no_color: "<:warn:1362879461468672130> You no longer have this color, so there is nothing to share."
+
 #gradient suggestions (🌈 Make it a gradient under a color result)
 gradient_suggest_title: |
   **<:star:1362879443625971783> Gradients that start with your color:**

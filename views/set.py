@@ -1,18 +1,33 @@
 import logging
+import time
 from typing import Optional
 
 import discord
 
 from analytics.recorder import recorder
+from constants import SHARE_CHANNEL_COOLDOWN, SHARE_USER_COOLDOWN
 from core.database import model
 from utils.color_format import ColorUtils, Colors, adjust_lightness, format_colors_label, gradient_suggestions
 from utils.favorites_manager import add_favorite
 from utils.history_manager import update_history
 from utils.role_manager import (TOPROLE_MODE_AUTO, ApplyResult, ColorChangedSince, apply_color_role,
-                                colored_roles_above, get_toprole_mode, revert_color_role)
+                                colored_roles_above, get_toprole_mode, revert_color_role, role_colors)
+from utils.vote_manager import UsageQuota
+from views.cooldown import CooldownLayout
 from views.global_view import GlobalLayout, error_description, gradient_gate, make_invite_button, safe_defer
 
 logger = logging.getLogger(__name__)
+
+# One share per user and one per channel in each window.
+share_user_quota = UsageQuota(1, SHARE_USER_COOLDOWN)
+share_channel_quota = UsageQuota(1, SHARE_CHANNEL_COOLDOWN)
+
+
+def can_write(interaction: discord.Interaction) -> bool:
+    """Return True when the user may write in this channel, so a share never reaches a read-only one."""
+    if isinstance(interaction.channel, discord.Thread):
+        return interaction.permissions.send_messages_in_threads
+    return interaction.permissions.send_messages
 
 
 def hiding_role(member: discord.Member, role: discord.Role) -> discord.Role | None:
@@ -52,7 +67,7 @@ class Layout(discord.ui.LayoutView):
     ``prev_colors=None`` means the role did not exist before the change, so undo deletes it.
     ``set_colors`` are the colors this change set; undo refuses once the role has others.
     ``undo_lock=True`` disables the button (nothing changed).
-    ``owner_buttons`` adds ⭐ Save to favorites and, with ``gradients`` (the server has Server Boost)
+    ``owner_buttons`` adds ⭐ Save to favorites, 📣 Share in this channel and, with ``gradients`` (the server has Server Boost)
     for a solid color, 🌈 Make it a gradient; off for ``/force set``, where the color isn't the author's.
     """
 
@@ -97,6 +112,9 @@ class Layout(discord.ui.LayoutView):
             favorite_btn = discord.ui.Button(label="Save to favorites", emoji="⭐", style=discord.ButtonStyle.secondary)
             favorite_btn.callback = self._on_favorite
             buttons.append(favorite_btn)
+            share_btn = discord.ui.Button(label="Share in this channel", emoji="📣", style=discord.ButtonStyle.secondary)
+            share_btn.callback = self._on_share
+            buttons.append(share_btn)
             if gradients and set_colors[1] is None:
                 self.gradient_entries = gradient_suggestions(set_colors[0])
             if self.gradient_entries:
@@ -155,6 +173,48 @@ class Layout(discord.ui.LayoutView):
             logger.info("%s[%s] saved %s to favorites from the result: %s", interaction.user.name, interaction.locale, label, key)
         except Exception as e:
             logger.warning("%s[%s] failed to save favorite: %r", interaction.user.name, interaction.locale, e)
+            try:
+                await interaction.followup.send(error_description(self.msg, e), ephemeral=True)
+            except discord.HTTPException:
+                pass
+
+    async def _on_share(self, interaction: discord.Interaction):
+        """Post the author's current color publicly in this channel, without pings."""
+        if await self._reject_other_user(interaction):
+            return
+        user = interaction.user
+        try:
+            role = interaction.guild.get_role(self.role_id)
+            if role is None or not can_write(interaction):
+                key = 'share_no_color' if role is None else 'share_no_permission'
+                await interaction.response.send_message(view=GlobalLayout(self.msg, self.msg[key], "commands/set"),
+                                                        ephemeral=True)
+                return
+            wait = max(share_user_quota.retry_after(user.id), share_channel_quota.retry_after(interaction.channel_id))
+            if wait > 0:
+                text = self.msg['share_cooldown'].format(int(time.time() + wait))
+                await interaction.response.send_message(view=CooldownLayout(self.msg, text), ephemeral=True)
+                return
+            # Before sending, so a double click posts once.
+            share_user_quota.consume(user.id)
+            share_channel_quota.consume(interaction.channel_id)
+
+            colors = role_colors(role)  # not set_colors: the color may have been undone or changed since
+            label = format_colors_label(*colors)
+            set_mention = await interaction.client.get_cog("SetCog").mention("set")
+            image = ColorUtils.generate_preview_image(user.display_name, *colors)
+            file = discord.File(fp=ColorUtils.to_bytes(image), filename="color_share.png")
+            view = discord.ui.LayoutView()
+            view.add_item(discord.ui.Container(
+                discord.ui.TextDisplay(self.msg['share_text'].format(user=user.mention, color=label, set=set_mention)),
+                discord.ui.MediaGallery(discord.MediaGalleryItem("attachment://" + file.filename)),
+                accent_colour=discord.Color(colors[0]),
+            ))
+            await interaction.response.send_message(view=view, file=file, allowed_mentions=discord.AllowedMentions.none())
+            recorder.share(interaction, colors)
+            logger.info("%s[%s] shared color %s", user.name, interaction.locale, label)
+        except Exception as e:
+            logger.warning("%s[%s] failed to share color: %r", user.name, interaction.locale, e)
             try:
                 await interaction.followup.send(error_description(self.msg, e), ephemeral=True)
             except discord.HTTPException:

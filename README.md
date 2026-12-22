@@ -58,7 +58,7 @@ Give every member a **name color of their own**: HEX, CSS names, **gradients**, 
 | `/find <name>` | Find a color by its name in English, Spanish or Portuguese (`blood red`, `rojo oscuro`, `azul marinho`) and set it with a button. |
 | `/remove` | Remove your color. |
 
-`/set`, `/gradient` and `/holographic` ask you to confirm a preview, and every color change comes with an **Undo to previous color** button. Gradients and holographic need Server Boost and a [top.gg vote](https://huetweaker.gitbook.io/docs/main/voting).
+`/set`, `/gradient` and `/holographic` ask you to confirm a preview, and every color change comes with **Undo to previous color** and **Share in this channel** buttons. Gradients and holographic need Server Boost and a [top.gg vote](https://huetweaker.gitbook.io/docs/main/voting).
 
 ### Admin commands
 

@@ -12,7 +12,7 @@ set:
   desc: >-
     Set or change your username color. The bot shows a preview and applies it after you press
     Accept; ☀️ Lighter / 🌙 Darker adjust it first. The result has "Undo to previous color",
-    "⭐ Save to favorites" and, on boosted servers, "🌈 Make it a gradient" (gradient ideas
+    "⭐ Save to favorites", "📣 Share in this channel" and, on boosted servers, "🌈 Make it a gradient" (gradient ideas
     from your color, set with a top.gg vote).
 
     ### Color:

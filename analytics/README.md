@@ -17,11 +17,11 @@ One row per event:
 | Column | Content |
 | --- | --- |
 | `timestamp` | UTC, `2026-09-01T20:04:16` |
-| `event` | `command`, `color`, `blocked` or `guild` |
-| `name` | command (`set`, `favorites add`), source of the change (`set`, `gradient`, `select`, `favorites`, `history`, `match`, `harmony`, `suggest`, `colors`, `find`, `holographic`, `force set`), or for `guild`: `join` / `leave` |
+| `event` | `command`, `color`, `share`, `blocked` or `guild` |
+| `name` | command (`set`, `favorites add`), source of the change (`set`, `gradient`, `select`, `favorites`, `history`, `match`, `harmony`, `suggest`, `colors`, `find`, `holographic`, `force set`), for `share` (color shown in a channel): `share`, or for `guild`: `join` / `leave` |
 | `guild_id` | server id |
 | `user` | salted SHA-256 of the user id (12 characters); the id itself is never stored. Empty for `guild`. |
-| `value` | `color`: the style (`ff0000`, `ff5f6d+ffc371`, `a9c9ff+ffbbec+ffc3a0`); `blocked`: `set_limit`, `vote_required` or `gradient_unsupported`; `guild`: `key=value` pairs joined by `;` (below) |
+| `value` | `color` and `share`: the style (`ff0000`, `ff5f6d+ffc371`, `a9c9ff+ffbbec+ffc3a0`); `blocked`: `set_limit`, `vote_required` or `gradient_unsupported`; `guild`: `key=value` pairs joined by `;` (below) |
 | `locale` | Discord client language; for `guild` the server's preferred language (`en-US`, `pt-BR`, `es-419`…). Discord does not share the user's country; the language is the closest signal, and e.g. `en-US` is also used outside the US. |
 
 `guild` values (integers, booleans as `0`/`1`, an unknown value is empty):

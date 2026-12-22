@@ -56,6 +56,9 @@ class AnalyticsRecorder:
     def color(self, interaction: discord.Interaction, source: str, colors: Colors) -> None:
         self._add("color", source, interaction, encode_style(colors))
 
+    def share(self, interaction: discord.Interaction, colors: Colors) -> None:
+        self._add("share", "share", interaction, encode_style(colors))
+
     def blocked(self, interaction: discord.Interaction, source: str, reason: str) -> None:
         self._add("blocked", source, interaction, reason)
 

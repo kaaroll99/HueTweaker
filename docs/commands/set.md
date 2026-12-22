@@ -47,6 +47,7 @@ Set or change your username color. The bot shows a preview and applies the color
 * **☀️ Lighter** / **🌙 Darker** on the preview change the color by 10% before you accept. Pressing them doesn't count toward the free limit; only **Accept** does.
 * **Undo** in the result message brings back your previous color.
 * **⭐ Save to favorites** in the result message adds the color to your [favorites](favorites-list.md).
+* **📣 Share in this channel** posts your name in its color publicly, so others can see it. It pings nobody and only works where you can write. You can share once per 10 minutes, and each channel gets at most one shared color per 2 minutes. This button is under the result of every command that sets your own color.
 * On a boosted server, **🌈 Make it a gradient** shows gradients that start with your new color (to its neighbours on the color wheel, its opposite, and a lighter shade). Setting one needs a [vote](../main/voting.md), like [`/gradient`](gradient.md).
 * If a higher colored role covers your new color, the result names that role and how an admin can fix it ([details](../main/troubleshooting.md#my-color-doesnt-show)).
 * Under the result there's a short tip about another feature, such as [`/match`](match.md), [`/favorites add`](favorites-add.md) or, on a boosted server, [`/gradient`](gradient.md).
