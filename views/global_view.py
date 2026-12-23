@@ -42,7 +42,7 @@ def make_invite_button() -> discord.ui.Button:
     return discord.ui.Button(
         label="Add HueTweaker to your server",
         style=discord.ButtonStyle.link,
-        emoji="<:star:1585357585123512422>",
+        emoji="<:star:1585364299029676234>",
         url=INVITE_URL,
     )
 
@@ -51,7 +51,7 @@ def make_vote_button() -> discord.ui.Button:
     return discord.ui.Button(
         label="Vote on top.gg",
         style=discord.ButtonStyle.link,
-        emoji="<:star:1585357585123512422>",
+        emoji="<:star:1585364299029676234>",
         url=VOTE_URL,
     )
 
@@ -60,7 +60,7 @@ def make_docs_button(page: str = "", label: str = "See documentation") -> discor
     return discord.ui.Button(
         label=label,
         style=discord.ButtonStyle.link,
-        emoji="<:docs:1585357575086542980>",
+        emoji="<:docs:1585364238816251974>",
         url=f"{DOCS_BASE_URL}/{page}",
     )
 

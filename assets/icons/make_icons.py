@@ -1,6 +1,8 @@
-"""Generate raw outline icons (512x512, black stroke, no fill) in the style of the bot's star."""
+"""Icon geometry: one raw outline SVG per icon (512x512, black stroke, no fill); render_icons.py styles them.
+
+usage: python3 make_icons.py <out_dir>
+"""
 import math
-import re
 import pathlib
 import sys
 
@@ -79,7 +81,7 @@ def history():
 ICONS = {
     # priority 1: result and preview
     "share": (
-        # one closed outline (box + cone + handle): tiny enclosed gaps get flooded by the sticker effect
+        # one closed outline (box + cone + handle): no tiny enclosed gaps that clog at small sizes
         '<path d="M40 200 H132 L330 110 V400 L232 355 L246 424 H184 L168 320 L132 305 H40 Z"/>'
         '<path d="M132 200 V305"/>'
         '<path d="M392 195 Q422 255 392 315"/>'
@@ -103,7 +105,7 @@ ICONS = {
         '<circle cx="348" cy="176" r="28"/><circle cx="150" cy="310" r="28"/></g>'
     ),
     "back": (
-        # one closed band (U-turn with an arrowhead) so the sticker fill can color it like the old icon
+        # one closed band: a U-turn with an arrowhead
         '<path d="M200 145 H320 A155 155 0 0 1 320 455 H110 V365 H320 A65 65 0 0 0 320 235 H200 V290 L60 190 L200 90 Z"/>'
     ),
     "bubble": (
@@ -189,7 +191,7 @@ ICONS.update({
     ),
     "warn": (
         '<path d="M256 40 L486 446 H26 Z"/>'
-        # solid black glyph (data-solid: left out of the sticker's white pass)
+        # solid glyph (data-solid: render_icons.py gives it its own, thinner stroke)
         '<path data-solid="1" fill="#000" d="M244 196 H268 L262 280 H250 Z"/>'
         '<circle data-solid="1" fill="#000" cx="256" cy="364" r="12"/>'
     ),
@@ -211,35 +213,4 @@ HEAD = (
 for name, body in ICONS.items():
     (OUT / f"{name}.svg").write_text(f"{HEAD}{body}</g></svg>\n")
 
-# sticker variant: every line becomes black-white-black as vector strokes, interiors stay transparent for the fill.
-# Drawn here because a raster "outside stroke" effect leaves wavy, stepped edges.
-OUTER, CORE = 48, 24  # total line width and its white core, in 512-canvas units
-STICKER = OUT.parent / "svg-sticker"
-STICKER.mkdir(exist_ok=True)
-for name, body in ICONS.items():
-    body = body.replace(' stroke-width="56"', "")
-    layers = "".join(
-        f'<g fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" '
-        f'stroke-linejoin="round">{body}</g>'
-        for color, width, body in (("#000", OUTER, body), ("#fff", CORE, re.sub(r"<[^>]*data-solid[^>]*/>", "", body)))
-    )
-    (STICKER / f"{name}.svg").write_text(
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">{layers}</svg>\n'
-    )
-
-# contact sheet for a visual check
-cols = 5
-cells = []
-for i, (name, body) in enumerate(ICONS.items()):
-    x, y = (i % cols) * 560, (i // cols) * 620
-    cells.append(
-        f'<g transform="translate({x + 24} {y + 24})"><rect width="512" height="512" fill="#ddd"/>'
-        f'<g fill="none" stroke="#000" stroke-width="{SW}" stroke-linecap="round" stroke-linejoin="round">{body}</g>'
-        f'<text x="256" y="570" font-size="44" text-anchor="middle" font-family="sans-serif">{name}</text></g>'
-    )
-rows = math.ceil(len(ICONS) / cols)
-(OUT.parent / "sheet.svg").write_text(
-    f'<svg xmlns="http://www.w3.org/2000/svg" width="{cols * 560}" height="{cols * 560}" '
-    f'viewBox="0 0 {cols * 560} {cols * 560}"><rect width="100%" height="100%" fill="#fff"/>{"".join(cells)}</svg>\n'
-)
 print(len(ICONS), "icons")

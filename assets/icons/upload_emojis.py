@@ -1,6 +1,6 @@
 """Upload the icons as Application Emojis of the bot whose token is in assets/token.yml (REST only, no gateway).
 
-usage (from the repository root): python3 assets/icons/upload_emojis.py [--replace back,bubble] [assets/icons/png-filled]
+usage (from the repository root): python3 assets/icons/upload_emojis.py [--replace back,bubble] [assets/icons/png]
 Existing emoji names are skipped unless listed in --replace: those are uploaded under a temporary name first,
 then the old emoji is deleted and the new one renamed, so a failed upload leaves the old one in place.
 Replaced emojis get a new id: messages already sent with the old id show :name: as text.
@@ -56,4 +56,4 @@ if __name__ == "__main__":
     replace = set()
     if args[:1] == ["--replace"]:
         replace, args = set(args[1].split(",")), args[2:]
-    asyncio.run(main(pathlib.Path(args[0] if args else "assets/icons/png-filled"), replace))
+    asyncio.run(main(pathlib.Path(args[0] if args else "assets/icons/png"), replace))
