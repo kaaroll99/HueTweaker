@@ -102,7 +102,7 @@ class Layout(discord.ui.LayoutView):
         self.revert_btn = discord.ui.Button(
             label=self.msg['revert_button'],
             style=discord.ButtonStyle.secondary,
-            emoji="<:back:1585364216691298481>",
+            emoji="<:back:1585384929431130234>",
             disabled=self.undo_lock,
         )
         self.revert_btn.callback = self._on_revert
@@ -110,10 +110,10 @@ class Layout(discord.ui.LayoutView):
 
         self.gradient_entries = []
         if owner_buttons:
-            favorite_btn = discord.ui.Button(label="Save to favorites", emoji="<:fav:1585364243459346482>", style=discord.ButtonStyle.secondary)
+            favorite_btn = discord.ui.Button(label="Save to favorites", emoji="<:fav:1585384953875669154>", style=discord.ButtonStyle.secondary)
             favorite_btn.callback = self._on_favorite
             buttons.append(favorite_btn)
-            share_btn = discord.ui.Button(label="Share in this channel", emoji="<:share:1585364292801138865>", style=discord.ButtonStyle.secondary)
+            share_btn = discord.ui.Button(label="Share in this channel", emoji="<:share:1585385004924543237>", style=discord.ButtonStyle.secondary)
             share_btn.callback = self._on_share
             buttons.append(share_btn)
             if gradients and set_colors[1] is None:
@@ -375,7 +375,7 @@ class ConfirmationView(discord.ui.LayoutView):
         buttons = [confirm_btn, cancel_btn]
         # Holographic is a fixed Discord preset, so only solid colors and gradients can be adjusted.
         if colors is not None and render is not None and colors[2] is None:
-            for label, emoji, delta in (("Lighter", "<:lighter:1585364269782929530>", LIGHTNESS_STEP), ("Darker", "<:darker:1585364234588520530>", -LIGHTNESS_STEP)):
+            for label, emoji, delta in (("Lighter", "<:lighter:1585384980895506546>", LIGHTNESS_STEP), ("Darker", "<:darker:1585384944467845226>", -LIGHTNESS_STEP)):
                 button = discord.ui.Button(label=label, emoji=emoji, style=discord.ButtonStyle.secondary)
                 button.callback = self._make_adjust(delta)
                 buttons.append(button)

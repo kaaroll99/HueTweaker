@@ -43,12 +43,12 @@ class CheckCog(BaseCog):
 
             description = self.msg['check_title'].format(output_color['Input'])
             elements = [
-                ("<:star:1585364299029676234> Hex:", output_color['Hex'].upper()),
-                ("<:star:1585364299029676234> RGB:",
+                ("<:star:1585385009014120599> Hex:", output_color['Hex'].upper()),
+                ("<:star:1585385009014120599> RGB:",
                  f"rgb({output_color['RGB'][0] * 255:.0f}, {output_color['RGB'][1] * 255:.0f}, {output_color['RGB'][2] * 255:.0f})"),
-                ("<:star:1585364299029676234> HSL:",
+                ("<:star:1585385009014120599> HSL:",
                  f"hsl({output_color['HSL'][0]:.2f}, {output_color['HSL'][1] * 100:.2f}%, {output_color['HSL'][2] * 100:.2f}%)"),
-                ("<:star:1585364299029676234> CMYK:",
+                ("<:star:1585385009014120599> CMYK:",
                  f"cmyk({output_color['CMYK'][0] * 100:.2f}%, {output_color['CMYK'][1] * 100:.2f}%, {output_color['CMYK'][2] * 100:.2f}%, {output_color['CMYK'][3] * 100:.2f}%)"),
                 (self.msg['check_css'], ', '.join(output_color['Similars'][:5]) if output_color['Similars'] else '-'),
             ]

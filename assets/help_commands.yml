@@ -11,8 +11,8 @@ set:
   name: set
   desc: >-
     Set or change your username color. The bot shows a preview and applies it after you press
-    Accept; <:lighter:1585364269782929530> Lighter / <:darker:1585364234588520530> Darker adjust it first. The result has "Undo to previous color",
-    "<:fav:1585364243459346482> Save to favorites", "<:share:1585364292801138865> Share in this channel" and, on boosted servers, "<:gradient:1585364252556787885> Make it a gradient" (gradient ideas
+    Accept; <:lighter:1585384980895506546> Lighter / <:darker:1585384944467845226> Darker adjust it first. The result has "Undo to previous color",
+    "<:fav:1585384953875669154> Save to favorites", "<:share:1585385004924543237> Share in this channel" and, on boosted servers, "<:gradient:1585384963119775916> Make it a gradient" (gradient ideas
     from your color, set with a top.gg vote).
 
     ### Color:
@@ -77,7 +77,7 @@ match:
 
     ### How to use:
       - Press a numbered button to set that color.
-      - Press the <:gradient:1585364252556787885> button to set the gradient (needs Server Boost and a top.gg vote).
+      - Press the <:gradient:1585384963119775916> button to set the gradient (needs Server Boost and a top.gg vote).
     ### Notes:
       - Setting works like `/set`: a preview to confirm and the same free limit.
   usage: /match
@@ -95,7 +95,7 @@ harmony:
       HEX, CSS name, rgb/hsl/cmyk, "random", or @user to use their color.
     ### How to use:
       - Press 1-5 to set a solid color.
-      - Press <:gradient:1585364252556787885> 6 (your color + complementary) or <:gradient:1585364252556787885> 7 (analogous) to set a gradient
+      - Press <:gradient:1585384963119775916> 6 (your color + complementary) or <:gradient:1585384963119775916> 7 (analogous) to set a gradient
         (needs Server Boost and a top.gg vote).
     ### Notes:
       - Setting works like `/set`: a preview to confirm and the same free limit.
@@ -137,7 +137,7 @@ check:
   name: check
   desc: >-
     Show a color in HEX, RGB, HSL and CMYK, with a preview image and up to 5 similar CSS color
-    names. Press **<:palette:1585364278893084682> Set as my color** to use it as your username color (with a preview to
+    names. Press **<:palette:1585384989896482818> Set as my color** to use it as your username color (with a preview to
     confirm, like `/set`).
 
     ### Color:

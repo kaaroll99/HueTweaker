@@ -1,7 +1,7 @@
 BOT_ID = 1209187999934578738
 DEV_GUILD_ID = 1135688599917056160
 
-ACCENT_COLOR = 0xFCF5AB
+ACCENT_COLOR = 0x241F45  # the logo and banner ground
 
 DOCS_BASE_URL = "https://huetweaker.gitbook.io/docs"
 BANNER_URL = "https://i.imgur.com/rXe4MHa.png"
