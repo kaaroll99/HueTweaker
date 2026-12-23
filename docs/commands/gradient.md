@@ -29,4 +29,4 @@ Set a two-color gradient as your username color, or pick a ready-made one by nam
 
 ## Bot response
 
-<figure><img src="../.gitbook/assets/2026-06-27_22-14-38.png" alt="Gradient preview"><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/2026-06-27_22-14-38 (1).png" alt="Gradient preview"><figcaption></figcaption></figure>
