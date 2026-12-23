@@ -17,17 +17,17 @@ color_hidden_fix_both: "An admin can fix it by moving the bot's role above {role
 
 # One of these is added at random under a color change, /check, /remove, /favorites add and a cancelled /set
 # (cogs/_base.py, tip_pool); tip_set_limit replaces it when the last free change was used
-tip_match: "-# 💡 {match} suggests colors that match your avatar."
-tip_favorites: "-# 💡 Save this color with {favorites_add} and set it again in one click, on any server."
-tip_gradient: "-# 💡 This server supports gradients: try {gradient} with two colors or a preset like `sunset`."
-tip_holographic: "-# 💡 This server supports {holographic}, Discord's shimmering username style."
-tip_history: "-# 💡 {history} brings back any of your last 5 colors."
-tip_colors: "-# 💡 {colors} shows named colors and gradients. Pick one from the menu to set it."
-tip_check: "-# 💡 {check} shows any color in HEX, RGB, HSL and CMYK, with similar named colors."
-tip_harmony: "-# 💡 {harmony} suggests colors and gradients that go well with any color."
-tip_find: "-# 💡 If you know a color's name but not its code, try {find} with e.g. `blood red` or `lilac`."
-tip_random: "-# 💡 Feeling lucky? {set} `random` picks a color for you."
-tip_set_limit: "-# 💡 That was your last free color change for now, the next one unlocks {time}. A vote on top.gg lifts the limit."
+tip_match: "-# <:bubble:1585354846339604520> {match} suggests colors that match your avatar."
+tip_favorites: "-# <:bubble:1585354846339604520> Save this color with {favorites_add} and set it again in one click, on any server."
+tip_gradient: "-# <:bubble:1585354846339604520> This server supports gradients: try {gradient} with two colors or a preset like `sunset`."
+tip_holographic: "-# <:bubble:1585354846339604520> This server supports {holographic}, Discord's shimmering username style."
+tip_history: "-# <:bubble:1585354846339604520> {history} brings back any of your last 5 colors."
+tip_colors: "-# <:bubble:1585354846339604520> {colors} shows named colors and gradients. Pick one from the menu to set it."
+tip_check: "-# <:bubble:1585354846339604520> {check} shows any color in HEX, RGB, HSL and CMYK, with similar named colors."
+tip_harmony: "-# <:bubble:1585354846339604520> {harmony} suggests colors and gradients that go well with any color."
+tip_find: "-# <:bubble:1585354846339604520> If you know a color's name but not its code, try {find} with e.g. `blood red` or `lilac`."
+tip_random: "-# <:bubble:1585354846339604520> Feeling lucky? {set} `random` picks a color for you."
+tip_set_limit: "-# <:bubble:1585354846339604520> That was your last free color change for now, the next one unlocks {time}. A vote on top.gg lifts the limit."
 
 
 #welcome (sent once when the bot joins a server, cogs/joinListener.py)
@@ -79,12 +79,12 @@ gradient_needs_two: |
 match_title: |
   **<:star:1585357585123512422> Colors from your avatar:**
 
-  <:bubble:1585354846339604520> Press a number to set that color, or 🌈 for the two main colors as a gradient.
+  <:bubble:1585354846339604520> Press a number to set that color, or <:gradient:1585354858347761744> for the two main colors as a gradient.
 match_no_colors: "### <:warn:1585357591532539964> Couldn't find colors in your avatar that would be visible as a username."
 
 #share (📣 Share in this channel under a color result); share_text is public
 share_text: |
-  🎨 {user} is wearing __{color}__
+  <:palette:1585354869819179092> {user} is wearing __{color}__
   -# Want your own color? Use {set}
 share_cooldown: |
   **<:warn:1585357591532539964> To keep the channel tidy, colors can be shared only once in a while.**
@@ -103,7 +103,7 @@ harmony_title: |
   **<:star:1585357585123512422> Colors that go well with __{}__:**
 
   <:bubble:1585354846339604520> **1** complementary · **2-3** analogous · **4-5** triadic
-  <:bubble:1585354846339604520> 🌈 **6** your color + complementary · 🌈 **7** analogous gradient
+  <:bubble:1585354846339604520> <:gradient:1585354858347761744> **6** your color + complementary · <:gradient:1585354858347761744> **7** analogous gradient
   Press a number to set that color or gradient.
 harmony_no_hue: |
   ### <:warn:1585357591532539964> Gray, black and white have no hue to build harmonies from

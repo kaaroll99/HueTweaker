@@ -11,8 +11,8 @@ set:
   name: set
   desc: >-
     Set or change your username color. The bot shows a preview and applies it after you press
-    Accept; ☀️ Lighter / 🌙 Darker adjust it first. The result has "Undo to previous color",
-    "⭐ Save to favorites", "📣 Share in this channel" and, on boosted servers, "🌈 Make it a gradient" (gradient ideas
+    Accept; <:lighter:1585354867554263098> Lighter / <:darker:1585354850601009183> Darker adjust it first. The result has "Undo to previous color",
+    "<:fav:1585354853348147272> Save to favorites", "<:share:1585354880204148767> Share in this channel" and, on boosted servers, "<:gradient:1585354858347761744> Make it a gradient" (gradient ideas
     from your color, set with a top.gg vote).
 
     ### Color:
@@ -77,7 +77,7 @@ match:
 
     ### How to use:
       - Press a numbered button to set that color.
-      - Press the 🌈 button to set the gradient (needs Server Boost and a top.gg vote).
+      - Press the <:gradient:1585354858347761744> button to set the gradient (needs Server Boost and a top.gg vote).
     ### Notes:
       - Setting works like `/set`: a preview to confirm and the same free limit.
   usage: /match
@@ -95,7 +95,7 @@ harmony:
       HEX, CSS name, rgb/hsl/cmyk, "random", or @user to use their color.
     ### How to use:
       - Press 1-5 to set a solid color.
-      - Press 🌈 6 (your color + complementary) or 🌈 7 (analogous) to set a gradient
+      - Press <:gradient:1585354858347761744> 6 (your color + complementary) or <:gradient:1585354858347761744> 7 (analogous) to set a gradient
         (needs Server Boost and a top.gg vote).
     ### Notes:
       - Setting works like `/set`: a preview to confirm and the same free limit.
@@ -137,7 +137,7 @@ check:
   name: check
   desc: >-
     Show a color in HEX, RGB, HSL and CMYK, with a preview image and up to 5 similar CSS color
-    names. Press **🎨 Set as my color** to use it as your username color (with a preview to
+    names. Press **<:palette:1585354869819179092> Set as my color** to use it as your username color (with a preview to
     confirm, like `/set`).
 
     ### Color:

@@ -110,16 +110,16 @@ class Layout(discord.ui.LayoutView):
 
         self.gradient_entries = []
         if owner_buttons:
-            favorite_btn = discord.ui.Button(label="Save to favorites", emoji="⭐", style=discord.ButtonStyle.secondary)
+            favorite_btn = discord.ui.Button(label="Save to favorites", emoji="<:fav:1585354853348147272>", style=discord.ButtonStyle.secondary)
             favorite_btn.callback = self._on_favorite
             buttons.append(favorite_btn)
-            share_btn = discord.ui.Button(label="Share in this channel", emoji="📣", style=discord.ButtonStyle.secondary)
+            share_btn = discord.ui.Button(label="Share in this channel", emoji="<:share:1585354880204148767>", style=discord.ButtonStyle.secondary)
             share_btn.callback = self._on_share
             buttons.append(share_btn)
             if gradients and set_colors[1] is None:
                 self.gradient_entries = gradient_suggestions(set_colors[0])
             if self.gradient_entries:
-                gradient_btn = discord.ui.Button(label="Make it a gradient", emoji="🌈", style=discord.ButtonStyle.primary)
+                gradient_btn = discord.ui.Button(label="Make it a gradient", emoji="<:gradient:1585354858347761744>", style=discord.ButtonStyle.primary)
                 gradient_btn.callback = self._on_gradient
                 buttons.append(gradient_btn)
 
@@ -361,7 +361,7 @@ class ConfirmationView(discord.ui.LayoutView):
 
         confirm_btn = discord.ui.Button(
             label="Accept",
-            emoji="<:ok:1585357582409666710>",
+            emoji="<:check:1585357365107236964>",
             style=discord.ButtonStyle.green,
         )
         cancel_btn = discord.ui.Button(
@@ -375,7 +375,7 @@ class ConfirmationView(discord.ui.LayoutView):
         buttons = [confirm_btn, cancel_btn]
         # Holographic is a fixed Discord preset, so only solid colors and gradients can be adjusted.
         if colors is not None and render is not None and colors[2] is None:
-            for label, emoji, delta in (("Lighter", "☀️", LIGHTNESS_STEP), ("Darker", "🌙", -LIGHTNESS_STEP)):
+            for label, emoji, delta in (("Lighter", "<:lighter:1585354867554263098>", LIGHTNESS_STEP), ("Darker", "<:darker:1585354850601009183>", -LIGHTNESS_STEP)):
                 button = discord.ui.Button(label=label, emoji=emoji, style=discord.ButtonStyle.secondary)
                 button.callback = self._make_adjust(delta)
                 buttons.append(button)
