@@ -102,7 +102,7 @@ class Layout(discord.ui.LayoutView):
         self.revert_btn = discord.ui.Button(
             label=self.msg['revert_button'],
             style=discord.ButtonStyle.secondary,
-            emoji="<:back:1408056926121627679>",
+            emoji="<:back:1585354840224039115>",
             disabled=self.undo_lock,
         )
         self.revert_btn.callback = self._on_revert
@@ -361,12 +361,12 @@ class ConfirmationView(discord.ui.LayoutView):
 
         confirm_btn = discord.ui.Button(
             label="Accept",
-            emoji="<:ok:1362879418640498748>",
+            emoji="<:ok:1585357582409666710>",
             style=discord.ButtonStyle.green,
         )
         cancel_btn = discord.ui.Button(
             label="Cancel",
-            emoji="<:back:1408056926121627679>",
+            emoji="<:back:1585354840224039115>",
             style=discord.ButtonStyle.red,
         )
         confirm_btn.callback = self._on_confirm

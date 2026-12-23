@@ -16,7 +16,7 @@ class WelcomeLayout(discord.ui.LayoutView):
         support_button = discord.ui.Button(
             label="Join support server",
             style=discord.ButtonStyle.url,
-            emoji="<:bubble:1362879391423533226>",
+            emoji="<:bubble:1585354846339604520>",
             url=SUPPORT_SERVER_URL,
         )
         container.add_item(discord.ui.ActionRow(make_docs_button(label="Quick start"), support_button))

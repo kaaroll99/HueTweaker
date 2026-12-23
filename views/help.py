@@ -74,7 +74,7 @@ class HelpView(discord.ui.LayoutView):
             docs_button_body = discord.ui.Button(
                 label="See details of the command in the documentation",
                 style=discord.ButtonStyle.link,
-                emoji="<:docs:1362879505613586643>",
+                emoji="<:docs:1585357575086542980>",
                 url=f"{DOCS_BASE_URL}/commands/{self.docs_key}",
             )
             container.add_item(discord.ui.ActionRow(docs_button_body))
@@ -90,19 +90,19 @@ class HelpView(discord.ui.LayoutView):
         support_button = discord.ui.Button(
             label="Join support server",
             style=discord.ButtonStyle.url,
-            emoji="<:bubble:1362879391423533226>",
+            emoji="<:bubble:1585354846339604520>",
             url=SUPPORT_SERVER_URL,
         )
         privacy_button = discord.ui.Button(
             label="Privacy Policy",
             style=discord.ButtonStyle.url,
-            emoji="<:docs:1362879505613586643>",
+            emoji="<:docs:1585357575086542980>",
             url=f"{DOCS_BASE_URL}/main/privacy-policy",
         )
         terms_button = discord.ui.Button(
             label="Terms of Service",
             style=discord.ButtonStyle.url,
-            emoji="<:docs:1362879505613586643>",
+            emoji="<:docs:1585357575086542980>",
             url=f"{DOCS_BASE_URL}/main/terms-of-service",
         )
 

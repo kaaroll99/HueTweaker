@@ -37,7 +37,7 @@ class CheckLayout(discord.ui.LayoutView):
         docs_button = discord.ui.Button(
             label="Check more colors",
             style=discord.ButtonStyle.link,
-            emoji="<:docs:1362879505613586643>",
+            emoji="<:docs:1585357575086542980>",
             url=f"{DOCS_BASE_URL}/main/colors",
         )
         buttons = [docs_button, make_invite_button()]

@@ -58,7 +58,7 @@ class SetupView(discord.ui.LayoutView):
             create_button = Button(
                 label="Create server palette",
                 style=discord.ButtonStyle.primary,
-                emoji="<:star:1362879443625971783>",
+                emoji="<:star:1585357585123512422>",
                 custom_id="create_button")
             create_button.callback = self.create_callback
             container.add_item(discord.ui.ActionRow(create_button, docs_button))
@@ -66,7 +66,7 @@ class SetupView(discord.ui.LayoutView):
             edit_button = Button(
                 label="Add or edit a color",
                 style=discord.ButtonStyle.primary,
-                emoji="<:star:1362879443625971783>",
+                emoji="<:star:1585357585123512422>",
                 custom_id="edit_color")
             edit_button.callback = self.edit_color_callback
             container.add_item(discord.ui.ActionRow(edit_button, docs_button))
