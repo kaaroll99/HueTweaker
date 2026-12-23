@@ -52,7 +52,9 @@ class ForceCog(BaseCog):
                 await update_history(self.db, member.id, interaction.guild.id, *colors)
                 recorder.color(interaction, "force set", colors)
 
-            description += await hidden_warning(self.db, self.msg, member, result)
+            warning = await hidden_warning(self.db, self.msg, member, result)
+            if warning:
+                description = f"{description.rstrip()}\n{warning}"
             view = Layout.from_result(self.msg, result, interaction.user.id, description, owner_buttons=False)
             await self.respond(interaction, view)
 

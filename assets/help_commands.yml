@@ -16,11 +16,9 @@ set:
     from your color, set with a top.gg vote).
 
     ### Color:
-      HEX (F5DF4D), CSS name (royalblue), rgb/hsl/cmyk, "random", @user to copy their color,
-      or a gradient preset name (e.g. `sunset`, `holographic`).
+      HEX (F5DF4D), CSS name (royalblue), rgb/hsl/cmyk, "random", @user to copy their color, or a gradient preset name (e.g. `sunset`, `holographic`).
     ### Notes:
-      - Without a top.gg vote you can change your color 2 times per 30 minutes. Voting removes
-        the limit for 12 hours.
+      - Without a top.gg vote you can change your color 2 times per 30 minutes. Voting removes the limit for 12 hours.
       - A preset, or copying someone's gradient, needs Server Boost and a vote, like `/gradient`.
       - The first time, the bot creates a role named "🎨 <your display name>".
       - Shortcut: right-click a member → Apps → **Copy color** does the same as `/set @user`.
@@ -42,8 +40,7 @@ gradient:
     ### Two colors:
       Each can be HEX, a CSS name, rgb/hsl/cmyk, "random" or @user.
     ### Preset:
-      Give only a preset name, e.g. `sunset`. The field suggests the names as you type;
-      see them all in `/colors` → Gradients.
+      Give only a preset name, e.g. `sunset`. The field suggests the names as you type; see them all in `/colors` → Gradients.
     ### Notes:
       - Needs Server Boost (gradient role colors) and your top.gg vote (lasts 12 hours).
       - For one color, use `/set`.
@@ -95,8 +92,7 @@ harmony:
       HEX, CSS name, rgb/hsl/cmyk, "random", or @user to use their color.
     ### How to use:
       - Press 1-5 to set a solid color.
-      - Press <:gradient:1585388906436759572> 6 (your color + complementary) or <:gradient:1585388906436759572> 7 (analogous) to set a gradient
-        (needs Server Boost and a top.gg vote).
+      - Press <:gradient:1585388906436759572> 6 (your color + complementary) or <:gradient:1585388906436759572> 7 (analogous) to set a gradient (needs Server Boost and a top.gg vote).
     ### Notes:
       - Setting works like `/set`: a preview to confirm and the same free limit.
       - Gray, black and white have no hue, so they have no harmonies.
@@ -210,8 +206,7 @@ favoritesadd:
       - One color: HEX, CSS name, rgb/hsl/cmyk, "random" or @user.
       - A gradient: add `secondary_color`, or give a preset name (e.g. `sunset`) or `holographic`.
     ### Notes:
-      - Saving works on any server. Using a saved gradient needs Server Boost on that server
-        and your top.gg vote, like `/gradient`.
+      - Saving works on any server. Using a saved gradient needs Server Boost on that server and your top.gg vote, like `/gradient`.
   usage: /favorites add <color> [secondary_color]
   example: |
     - /favorites add f5df4d
@@ -320,8 +315,7 @@ setupselect:
 
     ### How to use:
       1. Press **Create server palette** (first time) or **Add or edit a color**.
-      2. Enter the position (1-10) and a color: HEX, CSS name, rgb/hsl/cmyk, or a preset name
-         (e.g. `sunset`, `holographic`).
+      2. Enter the position (1-10) and a color: HEX, CSS name, rgb/hsl/cmyk, or a preset name (e.g. `sunset`, `holographic`).
       3. Fill in the second color to make a gradient. Leave the color empty to clear the position.
     ### Notes:
       - Gradients work only on servers with Server Boost; members don't need to vote for them.

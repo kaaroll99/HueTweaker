@@ -181,8 +181,7 @@ toprole_auto: |
 toprole_custom: |
   ### <:check:1585388862996353247> Color role placement has been set to __custom__ under __{}__
 
-  <:bubble:1585388851986301138> HueTweaker will place color roles below the selected role,
-  but never above the bot's highest manageable role.
+  <:bubble:1585388851986301138> HueTweaker will place color roles below the selected role, but never above the bot's highest manageable role.
 toprole_custom_missing: |
   ### <:warn:1585389026121097397> Custom mode requires a role.
 
