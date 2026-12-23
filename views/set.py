@@ -102,7 +102,7 @@ class Layout(discord.ui.LayoutView):
         self.revert_btn = discord.ui.Button(
             label=self.msg['revert_button'],
             style=discord.ButtonStyle.secondary,
-            emoji="<:back:1585384929431130234>",
+            emoji="<:back:1585388831610241034>",
             disabled=self.undo_lock,
         )
         self.revert_btn.callback = self._on_revert
@@ -110,16 +110,16 @@ class Layout(discord.ui.LayoutView):
 
         self.gradient_entries = []
         if owner_buttons:
-            favorite_btn = discord.ui.Button(label="Save to favorites", emoji="<:fav:1585384953875669154>", style=discord.ButtonStyle.secondary)
+            favorite_btn = discord.ui.Button(label="Save to favorites", emoji="<:fav:1585388887797141535>", style=discord.ButtonStyle.secondary)
             favorite_btn.callback = self._on_favorite
             buttons.append(favorite_btn)
-            share_btn = discord.ui.Button(label="Share in this channel", emoji="<:share:1585385004924543237>", style=discord.ButtonStyle.secondary)
+            share_btn = discord.ui.Button(label="Share in this channel", emoji="<:share:1585388980298317924>", style=discord.ButtonStyle.secondary)
             share_btn.callback = self._on_share
             buttons.append(share_btn)
             if gradients and set_colors[1] is None:
                 self.gradient_entries = gradient_suggestions(set_colors[0])
             if self.gradient_entries:
-                gradient_btn = discord.ui.Button(label="Make it a gradient", emoji="<:gradient_w:1585364254595227648>", style=discord.ButtonStyle.primary)
+                gradient_btn = discord.ui.Button(label="Make it a gradient", emoji="<:gradient_w:1585388909523632160>", style=discord.ButtonStyle.primary)
                 gradient_btn.callback = self._on_gradient
                 buttons.append(gradient_btn)
 
@@ -361,12 +361,12 @@ class ConfirmationView(discord.ui.LayoutView):
 
         confirm_btn = discord.ui.Button(
             label="Accept",
-            emoji="<:check_w:1585364231866421260>",
+            emoji="<:check_w:1585388866590740602>",
             style=discord.ButtonStyle.green,
         )
         cancel_btn = discord.ui.Button(
             label="Cancel",
-            emoji="<:back_w:1585364219061207173>",
+            emoji="<:back_w:1585388835506888725>",
             style=discord.ButtonStyle.red,
         )
         confirm_btn.callback = self._on_confirm
@@ -375,7 +375,7 @@ class ConfirmationView(discord.ui.LayoutView):
         buttons = [confirm_btn, cancel_btn]
         # Holographic is a fixed Discord preset, so only solid colors and gradients can be adjusted.
         if colors is not None and render is not None and colors[2] is None:
-            for label, emoji, delta in (("Lighter", "<:lighter:1585384980895506546>", LIGHTNESS_STEP), ("Darker", "<:darker:1585384944467845226>", -LIGHTNESS_STEP)):
+            for label, emoji, delta in (("Lighter", "<:lighter:1585388938888093798>", LIGHTNESS_STEP), ("Darker", "<:darker:1585388870445564106>", -LIGHTNESS_STEP)):
                 button = discord.ui.Button(label=label, emoji=emoji, style=discord.ButtonStyle.secondary)
                 button.callback = self._make_adjust(delta)
                 buttons.append(button)
