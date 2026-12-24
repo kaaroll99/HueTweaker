@@ -119,7 +119,7 @@ def test_images_are_sharp_and_transparent():
               ColorUtils.generate_color_book_image([("Red", red)]),
               ColorUtils.generate_preset_book_image([("Red", (red, white, None))])]
     for image in images:
-        assert image.width >= 1800 and image.getpixel((0, 0))[3] == 0
+        assert image.width >= 1440 and image.getpixel((0, 0))[3] == 0
     assert long_nick.getbbox()[2] < long_nick.width  # not cut off
     # glyph edges keep the full color, only their alpha changes
     assert {color[:3] for _, color in images[0].getcolors() if color[3]} == {(255, 0, 0)}

@@ -49,9 +49,9 @@ def _load_css_lab_cache() -> dict[str, np.ndarray]:
 
 
 # Discord shows an image at its pixel size, or shrinks it to the message (about 600 px wide). Drawing at 3x is sharp
-# on dense screens; the transparent canvas is as wide as the message, so the shrunk text ends up at its 18 px.
+# on dense screens; the canvas width sets the text size: wider makes it tiny on phones, narrower huge on desktop.
 _SCALE = 3
-_MIN_WIDTH = 600 * _SCALE
+_MIN_WIDTH = 480 * _SCALE
 
 
 @lru_cache(maxsize=1)
@@ -434,9 +434,9 @@ class ColorUtils:
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         name_width = max((measure.textlength(name, font=font) for name, _ in rows), default=0)
         hex_width = measure.textlength("#DDDDDD", font=font)
-        column_width = int(swatch + gap + name_width + gap * 2 + hex_width + padding * 2)
+        column_width = int(swatch + gap + name_width + padding + hex_width + padding * 1.5)
 
-        width = max(_MIN_WIDTH, padding + columns * column_width)
+        width = max(_MIN_WIDTH, columns * column_width + padding // 2)
         height = padding * 2 + per_column * line_height
         image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
@@ -450,7 +450,7 @@ class ColorUtils:
                                    outline=_NEUTRAL_TEXT, width=_SCALE)
             readable = _contrast_ratio(fill, _DARK_THEME) >= _MIN_READABLE_CONTRAST
             _paint_text(image, (x + swatch + gap, y), name, font, [fill if readable else _NEUTRAL_TEXT])
-            _paint_text(image, (x + swatch + gap + name_width + gap * 2, y), f"#{hex_value}", font, [_NEUTRAL_TEXT])
+            _paint_text(image, (x + swatch + gap + name_width + padding, y), f"#{hex_value}", font, [_NEUTRAL_TEXT])
         return image
 
     @staticmethod
