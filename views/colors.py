@@ -19,7 +19,7 @@ CHRISTMAS_GRADIENTS = ("Christmas", "Peppermint", "Snowfall", "Evergreen", "Ging
 CHRISTMAS_COLORS = ("Crimson", "FireBrick", "ForestGreen", "SeaGreen", "Gold", "GoldenRod", "Snow", "Silver")
 
 GROUP_EMOJI = {
-    CHRISTMAS: "🎄", GRADIENTS: "<:gradient:1585388906436759572>", "Red": "🟥", "Pink": "🩷", "Orange": "🟧", "Yellow": "🟨", "Purple": "🟪",
+    CHRISTMAS: "🎄", GRADIENTS: "<a:gradient:1585626343809360027>", "Red": "🟥", "Pink": "🩷", "Orange": "🟧", "Yellow": "🟨", "Purple": "🟪",
     "Green": "🟩", "Blue": "🟦", "Brown": "🟫", "White": "⬜", "Gray": "⬛",
 }
 

@@ -37,12 +37,12 @@ class CheckLayout(discord.ui.LayoutView):
         docs_button = discord.ui.Button(
             label="Check more colors",
             style=discord.ButtonStyle.link,
-            emoji="<:docs:1585388878976778283>",
+            emoji="<a:docs:1585626331281105008>",
             url=f"{DOCS_BASE_URL}/main/colors",
         )
         buttons = [docs_button, make_invite_button()]
         if on_set is not None:
-            set_button = discord.ui.Button(label="Set as my color", style=discord.ButtonStyle.success, emoji="<:palette_w:1585388959519740076>")
+            set_button = discord.ui.Button(label="Set as my color", style=discord.ButtonStyle.success, emoji="<a:palette:1585626361652052009>")
             set_button.callback = on_set
             buttons.insert(0, set_button)
         container.add_item(discord.ui.ActionRow(*buttons))

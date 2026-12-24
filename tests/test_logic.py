@@ -237,6 +237,54 @@ def test_commands_sync_at_startup():
     assert asyncio.run(synced(True, (refused, None))) == [DEV_GUILD_ID, None]  # the bot starts anyway
 
 
+def test_dev_messages_previews():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, MagicMock
+    import discord
+    from cogs._base import TIP_COMMANDS
+    from cogs.joinListener import WELCOME_COMMANDS
+    from core.utils.previews import MAX_COMPONENTS, MAX_TEXT, preview_messages
+    from utils.data_loader import load_yml
+
+    used = set()
+
+    class Messages(dict):
+        def __getitem__(self, key):
+            used.add(key)
+            return super().__getitem__(key)
+
+    async def check():
+        messages = Messages(load_yml("assets/messages.yml"))
+        bot = SimpleNamespace(messages=messages, guilds=[1, 2], db=MagicMock(), user=None)
+        role = SimpleNamespace(mention="<@&1>", name="HueTweaker")
+        member = SimpleNamespace(id=1, name="kaaroll", display_name="kaaroll", mention="<@1>",
+                                 guild=SimpleNamespace(id=2, me=SimpleNamespace(top_role=role)))
+        commands = {name.replace(" ", "_"): f"</{name}:1234567890123456789>" for name in {*TIP_COMMANDS, *WELCOME_COMMANDS}}
+        sent = preview_messages(bot, member, commands)
+        # Every text is reviewed: read directly, or shown as one of all the tips.
+        # The two com_* texts are on the command pages of /help, whose menu stays live in the preview.
+        assert [key for key in messages if key not in used and not key.startswith("tip_")] == ["com_syntax", "com_example"]
+        for view, files in sent:
+            assert view.total_children_count <= MAX_COMPONENTS and view.content_length() <= MAX_TEXT
+            media = {part.split("'")[0] for part in str(view.to_components()).split("attachment://")[1:]}
+            assert media == {file.filename for file in files}
+            texts = [item.content for item in view.walk_children() if isinstance(item, discord.ui.TextDisplay)]
+            assert not any("{" in text for text in texts)  # every placeholder is filled
+        assert 0 < len(preview_messages(bot, member, commands, "force")) < len(sent)
+
+        # A blocked view answers with the notice and never reaches the real callback (here: deleting all roles).
+        purge = preview_messages(bot, member, commands, "purge_confirm")[0][0]
+        interaction = SimpleNamespace(data={}, response=SimpleNamespace(send_message=AsyncMock()), client=bot, user=member)
+        button = next(item for item in purge.walk_children() if getattr(item, "label", None) == "CONFIRM")
+        button._refresh_state = lambda *_: None
+        button.callback = AsyncMock()
+        await purge._scheduled_task(button, interaction)
+        interaction.response.send_message.assert_awaited_once()
+        button.callback.assert_not_awaited()
+        assert bot.db.mock_calls == []
+    asyncio.run(check())
+
+
 def test_color_picker_modal():
     from core.cogs.dev import ColorPickerModal
 

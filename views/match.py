@@ -34,7 +34,7 @@ class MatchView(discord.ui.LayoutView):
             if secondary is None:
                 button = discord.ui.Button(label=str(i), style=discord.ButtonStyle.secondary)
             else:
-                button = discord.ui.Button(label=str(i), emoji="<:gradient_w:1585388909523632160>", style=discord.ButtonStyle.primary)
+                button = discord.ui.Button(label=str(i), emoji="<a:gradient:1585626343809360027>", style=discord.ButtonStyle.primary)
             button.callback = self._make_callback(primary, secondary)
             buttons.append(button)
         for start in range(0, len(buttons), 5):

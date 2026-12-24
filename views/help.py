@@ -20,26 +20,26 @@ class HelpSelect(discord.ui.ActionRow['HelpView']):
         min_values=1,
         max_values=1,
         options=[
-            discord.SelectOption(label="/help", value="help", emoji="<:docs:1585388878976778283>"),
-            discord.SelectOption(label="/set", value="set", emoji="<:palette:1585388955774492847>"),
-            discord.SelectOption(label="/gradient", value="gradient", emoji="<:gradient:1585388906436759572>"),
-            discord.SelectOption(label="/holographic", value="holographic", emoji="<:holo:1585388921108566038>"),
-            discord.SelectOption(label="/select", value="select", emoji="<:star:1585388990289420428>"),
-            discord.SelectOption(label="/remove", value="remove", emoji="<:trash:1585389015408836870>"),
-            discord.SelectOption(label="/match", value="match", emoji="<:avatar:1585388822882033847>"),
-            discord.SelectOption(label="/harmony", value="harmony", emoji="<:wheel:1585389034329608293>"),
-            discord.SelectOption(label="/colors", value="colors", emoji="<:book:1585388841727168792>"),
-            discord.SelectOption(label="/find", value="find", emoji="<:search:1585388972828524636>"),
-            discord.SelectOption(label="/check", value="check", emoji="<:pipette:1585388963953381387>"),
-            discord.SelectOption(label="/favorites add", value="favoritesadd", emoji="<:fav:1585388887797141535>"),
-            discord.SelectOption(label="/favorites list", value="favoriteslist", emoji="<:fav:1585388887797141535>"),
-            discord.SelectOption(label="/history", value="history", emoji="<:history:1585388913361420378>"),
-            discord.SelectOption(label="/force set", value="forceset", emoji="<:gear:1585388898790408423>"),
-            discord.SelectOption(label="/force remove", value="forceremove", emoji="<:gear:1585388898790408423>"),
-            discord.SelectOption(label="/force purge", value="forcepurge", emoji="<:gear:1585388898790408423>"),
-            discord.SelectOption(label="/setup toprole", value="toprole", emoji="<:layers:1585388930084249751>"),
-            discord.SelectOption(label="/setup select", value="setupselect", emoji="<:star:1585388990289420428>"),
-            discord.SelectOption(label="/refactor", value="refactor", emoji="<:tag:1585389006068121700>"),
+            discord.SelectOption(label="/help", value="help", emoji="<a:docs:1585626331281105008>"),
+            discord.SelectOption(label="/set", value="set", emoji="<a:palette:1585626361652052009>"),
+            discord.SelectOption(label="/gradient", value="gradient", emoji="<a:gradient:1585626343809360027>"),
+            discord.SelectOption(label="/holographic", value="holographic", emoji="<a:holo:1585626350692339834>"),
+            discord.SelectOption(label="/select", value="select", emoji="<a:palette:1585626361652052009>"),
+            discord.SelectOption(label="/remove", value="remove", emoji="<a:trash:1585626384817201232>"),
+            discord.SelectOption(label="/match", value="match", emoji="<a:avatar:1585626307566379154>"),
+            discord.SelectOption(label="/harmony", value="harmony", emoji="<a:wheel:1585626390663790692>"),
+            discord.SelectOption(label="/colors", value="colors", emoji="<a:book:1585626313702514810>"),
+            discord.SelectOption(label="/find", value="find", emoji="<a:search:1585626368144842866>"),
+            discord.SelectOption(label="/check", value="check", emoji="<a:pipette:1585626364612968583>"),
+            discord.SelectOption(label="/favorites add", value="favoritesadd", emoji="<a:fav:1585626337786339358>"),
+            discord.SelectOption(label="/favorites list", value="favoriteslist", emoji="<a:fav:1585626337786339358>"),
+            discord.SelectOption(label="/history", value="history", emoji="<a:history:1585626347995402340>"),
+            discord.SelectOption(label="/force set", value="forceset", emoji="<a:gear:1585626340797976626>"),
+            discord.SelectOption(label="/force remove", value="forceremove", emoji="<a:trash:1585626384817201232>"),
+            discord.SelectOption(label="/force purge", value="forcepurge", emoji="<a:trash:1585626384817201232>"),
+            discord.SelectOption(label="/setup toprole", value="toprole", emoji="<a:layers:1585626353930215474>"),
+            discord.SelectOption(label="/setup select", value="setupselect", emoji="<a:palette:1585626361652052009>"),
+            discord.SelectOption(label="/refactor", value="refactor", emoji="<a:tag:1585626381809745961>"),
         ],
     )
     async def select_callback(self, interaction: discord.Interaction, select: discord.ui.Select):
@@ -74,7 +74,7 @@ class HelpView(discord.ui.LayoutView):
             docs_button_body = discord.ui.Button(
                 label="See details of the command in the documentation",
                 style=discord.ButtonStyle.link,
-                emoji="<:docs:1585388878976778283>",
+                emoji="<a:docs:1585626331281105008>",
                 url=f"{DOCS_BASE_URL}/commands/{self.docs_key}",
             )
             container.add_item(discord.ui.ActionRow(docs_button_body))
@@ -90,19 +90,19 @@ class HelpView(discord.ui.LayoutView):
         support_button = discord.ui.Button(
             label="Join support server",
             style=discord.ButtonStyle.url,
-            emoji="<:support:1585388998388613271>",
+            emoji="<a:support:1585626376944226476>",
             url=SUPPORT_SERVER_URL,
         )
         privacy_button = discord.ui.Button(
             label="Privacy Policy",
             style=discord.ButtonStyle.url,
-            emoji="<:docs:1585388878976778283>",
+            emoji="<a:docs:1585626331281105008>",
             url=f"{DOCS_BASE_URL}/main/privacy-policy",
         )
         terms_button = discord.ui.Button(
             label="Terms of Service",
             style=discord.ButtonStyle.url,
-            emoji="<:docs:1585388878976778283>",
+            emoji="<a:docs:1585626331281105008>",
             url=f"{DOCS_BASE_URL}/main/terms-of-service",
         )
 

@@ -13,6 +13,20 @@ from views.global_view import GlobalLayout
 logger = logging.getLogger(__name__)
 
 
+def check_elements(messages: dict, output_color: dict) -> list[tuple[str, str]]:
+    """Return the ``(label, value)`` rows of a color from ``ColorUtils.color_converter``."""
+    return [
+        ("Hex:", output_color['Hex'].upper()),
+        ("RGB:",
+         f"rgb({output_color['RGB'][0] * 255:.0f}, {output_color['RGB'][1] * 255:.0f}, {output_color['RGB'][2] * 255:.0f})"),
+        ("HSL:",
+         f"hsl({output_color['HSL'][0]:.2f}, {output_color['HSL'][1] * 100:.2f}%, {output_color['HSL'][2] * 100:.2f}%)"),
+        ("CMYK:",
+         f"cmyk({output_color['CMYK'][0] * 100:.2f}%, {output_color['CMYK'][1] * 100:.2f}%, {output_color['CMYK'][2] * 100:.2f}%, {output_color['CMYK'][3] * 100:.2f}%)"),
+        (messages['check_css'], ', '.join(output_color['Similars'][:5]) if output_color['Similars'] else '-'),
+    ]
+
+
 class CheckCog(BaseCog):
 
     @app_commands.command(name="check", description="Check color information (HEX, RGB, HSL, CMYK)")
@@ -42,16 +56,7 @@ class CheckCog(BaseCog):
             image = color_utils.generate_image(output_color['RGB'])
 
             description = self.msg['check_title'].format(output_color['Input'])
-            elements = [
-                ("<:star:1585388990289420428> Hex:", output_color['Hex'].upper()),
-                ("<:star:1585388990289420428> RGB:",
-                 f"rgb({output_color['RGB'][0] * 255:.0f}, {output_color['RGB'][1] * 255:.0f}, {output_color['RGB'][2] * 255:.0f})"),
-                ("<:star:1585388990289420428> HSL:",
-                 f"hsl({output_color['HSL'][0]:.2f}, {output_color['HSL'][1] * 100:.2f}%, {output_color['HSL'][2] * 100:.2f}%)"),
-                ("<:star:1585388990289420428> CMYK:",
-                 f"cmyk({output_color['CMYK'][0] * 100:.2f}%, {output_color['CMYK'][1] * 100:.2f}%, {output_color['CMYK'][2] * 100:.2f}%, {output_color['CMYK'][3] * 100:.2f}%)"),
-                (self.msg['check_css'], ', '.join(output_color['Similars'][:5]) if output_color['Similars'] else '-'),
-            ]
+            elements = check_elements(self.msg, output_color)
 
             file = discord.File(fp=ColorUtils.to_bytes(image), filename="color_fill.png")
             image_url = "attachment://" + file.filename
