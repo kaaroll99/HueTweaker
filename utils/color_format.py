@@ -48,9 +48,10 @@ def _load_css_lab_cache() -> dict[str, np.ndarray]:
     return result
 
 
-# Images are drawn this many times larger than their layout, so Discord scales them down, not up (blurry).
+# Discord shows an image at its pixel size, or shrinks it to the message (about 600 px wide). Drawing at 3x is sharp
+# on dense screens; the transparent canvas is as wide as the message, so the shrunk text ends up at its 18 px.
 _SCALE = 3
-_MIN_WIDTH = 400 * _SCALE
+_MIN_WIDTH = 600 * _SCALE
 
 
 @lru_cache(maxsize=1)
@@ -413,11 +414,11 @@ class ColorUtils:
         height = (len(colors) * line_height) + padding * 2
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         max_text = max((measure.textlength(line, font=font) for line in lines), default=0)
-        width = max(_MIN_WIDTH, int(max_text + padding))
+        width = max(_MIN_WIDTH, int(max_text + padding * 3))
 
         image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         for i, (line, line_stops) in enumerate(zip(lines, stops)):
-            _paint_text(image, (0, padding + i * line_height), line, font, line_stops)
+            _paint_text(image, (padding * 1.5, padding + i * line_height), line, font, line_stops)
         return image
 
     @staticmethod
@@ -435,13 +436,13 @@ class ColorUtils:
         hex_width = measure.textlength("#DDDDDD", font=font)
         column_width = int(swatch + gap + name_width + gap * 2 + hex_width + padding * 2)
 
-        width = max(_MIN_WIDTH, columns * column_width)
+        width = max(_MIN_WIDTH, padding + columns * column_width)
         height = padding * 2 + per_column * line_height
         image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
 
         for i, (name, hex_value) in enumerate(rows):
-            x = (i // per_column) * column_width
+            x = padding + (i // per_column) * column_width
             y = padding + (i % per_column) * line_height + 2 * _SCALE
             fill = _int_to_rgb(int(hex_value, 16))
 
@@ -466,14 +467,14 @@ class ColorUtils:
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         name_width = max(measure.textlength(name, font=font) for name, _, _ in rows)
         codes_width = max(measure.textlength(codes, font=font) for _, codes, _ in rows)
-        width = max(_MIN_WIDTH, int(name_width + gap + codes_width + padding))
+        width = max(_MIN_WIDTH, int(padding * 2 + name_width + gap + codes_width))
         height = padding * 2 + len(rows) * line_height
 
         image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         for i, (name, codes, stops) in enumerate(rows):
             y = padding + i * line_height + 2 * _SCALE
-            _paint_text(image, (0, y), name, font, stops)
-            _paint_text(image, (name_width + gap, y), codes, font, [_NEUTRAL_TEXT])
+            _paint_text(image, (padding, y), name, font, stops)
+            _paint_text(image, (padding + name_width + gap, y), codes, font, [_NEUTRAL_TEXT])
         return image
 
     @staticmethod
@@ -482,9 +483,9 @@ class ColorUtils:
 
         padding = 10 * _SCALE
         line_height = 30 * _SCALE
-        width = max(_MIN_WIDTH, int(font.getlength(text) + padding))
+        width = max(_MIN_WIDTH, int(font.getlength(text) + padding * 3))
         image = Image.new('RGBA', (width, line_height + padding * 2), (0, 0, 0, 0))
-        _paint_text(image, (0, padding), text, font,
+        _paint_text(image, (padding * 1.5, padding), text, font,
                     _color_stops(color_int, secondary_color_int, tertiary_color_int))
         return image
 
