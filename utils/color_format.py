@@ -48,21 +48,26 @@ def _load_css_lab_cache() -> dict[str, np.ndarray]:
     return result
 
 
+# Images are drawn this many times larger than their layout, so Discord scales them down, not up (blurry).
+_SCALE = 3
+_MIN_WIDTH = 400 * _SCALE
+
+
 @lru_cache(maxsize=1)
-def _get_font(size: int = 18) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+def _get_font(size: int = 18 * _SCALE) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     try:
         return ImageFont.truetype("assets/gg_sans_mid.ttf", size)
     except IOError:
-        return ImageFont.load_default()
+        return ImageFont.load_default(size)
 
 
 def _int_to_rgb(color_int: int) -> tuple[int, int, int]:
     return (color_int >> 16) & 255, (color_int >> 8) & 255, color_int & 255
 
 
-_BOOK_BACKGROUND = (50, 51, 57, 255)
-_BOOK_TEXT = (219, 222, 225)
-_BOOK_MUTED_TEXT = (148, 155, 164)
+# Images are transparent, so they sit on the client's own theme; the gray has the same contrast (3.5) on dark and light.
+_DARK_THEME = (50, 51, 57)
+_NEUTRAL_TEXT = (130, 135, 144)
 _MIN_READABLE_CONTRAST = 2.0
 
 
@@ -193,29 +198,19 @@ def _color_stops(primary: int, secondary: int | None = None, tertiary: int | Non
 
 def _paint_text(image: Image.Image, xy: tuple[float, float], text: str, font, stops: list[tuple[int, int, int]]) -> None:
     """Draw ``text`` filled with a horizontal gradient through ``stops``; one stop draws it solid."""
-    if len(stops) == 1:
-        ImageDraw.Draw(image).text(xy, text, fill=(*stops[0], 255), font=font)
+    left, top, right, bottom = font.getbbox(text)
+    if right <= left or bottom <= top:
         return
+    mask = Image.new('L', (right - left, bottom - top), 0)
+    ImageDraw.Draw(mask).text((-left, -top), text, font=font, fill=255)
 
-    mask = Image.new('L', image.size, 0)
-    ImageDraw.Draw(mask).text(xy, text, font=font, fill=255)
-    bbox = mask.getbbox()
-    if bbox is None:
-        return
-
-    left, right = bbox[0], bbox[2]
-    span = max(1, right - left)
-    stops_arr = np.array(stops, dtype=float)
-    position = np.linspace(0, len(stops) - 1, span)
-    index = np.minimum(position.astype(int), len(stops) - 2)
-    fraction = (position - index)[:, None]
-    row = stops_arr[index] * (1 - fraction) + stops_arr[index + 1] * fraction
-
-    fill = np.zeros((image.height, image.width, 3), dtype=np.uint8)
-    fill[:, :left] = stops_arr[0]
-    fill[:, left:left + span] = row.astype(np.uint8)[:image.width - left]
-    fill[:, left + span:] = stops_arr[-1]
-    image.paste(Image.fromarray(fill, 'RGB'), (0, 0), mask)
+    position = np.linspace(0, 1, mask.width)
+    stop_positions = np.linspace(0, 1, len(stops))
+    row = np.stack([np.interp(position, stop_positions, channel) for channel in zip(*stops)], axis=1)
+    layer = Image.fromarray(row[None].round().astype(np.uint8)).resize(mask.size)
+    # Full color with the mask as alpha: drawing straight on a transparent image darkens the glyph edges.
+    layer.putalpha(mask)
+    image.alpha_composite(layer, (int(xy[0]) + left, int(xy[1]) + top))
 
 
 def dominant_colors(image_bytes: bytes, count: int = 5, min_distance: float = 20.0) -> list[int]:
@@ -240,7 +235,7 @@ def dominant_colors(image_bytes: bytes, count: int = 5, min_distance: float = 20
     picked_lab: list[np.ndarray] = []
     for _, index in sorted(quantized.getcolors(), reverse=True):
         rgb = tuple(palette[index * 3:index * 3 + 3])
-        if _contrast_ratio(rgb, _BOOK_BACKGROUND[:3]) < _MIN_READABLE_CONTRAST:
+        if _contrast_ratio(rgb, _DARK_THEME) < _MIN_READABLE_CONTRAST:
             continue
         lab = np.array(convert_color(sRGBColor(*rgb, is_upscaled=True), LabColor).get_value_tuple())
         if any(np.linalg.norm(lab - other) < min_distance for other in picked_lab):
@@ -404,8 +399,8 @@ class ColorUtils:
         """
         font = _get_font()
 
-        padding = 10
-        line_height = 30
+        padding = 10 * _SCALE
+        line_height = 30 * _SCALE
 
         lines, stops = [], []
         for i, color in enumerate(colors):
@@ -418,11 +413,11 @@ class ColorUtils:
         height = (len(colors) * line_height) + padding * 2
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         max_text = max((measure.textlength(line, font=font) for line in lines), default=0)
-        width = max(400, int(max_text + padding * 3))
+        width = max(_MIN_WIDTH, int(max_text + padding))
 
-        image = Image.new('RGBA', (width, height), (50, 51, 57, 255))
+        image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         for i, (line, line_stops) in enumerate(zip(lines, stops)):
-            _paint_text(image, (padding * 1.5, padding + i * line_height), line, font, line_stops)
+            _paint_text(image, (0, padding + i * line_height), line, font, line_stops)
         return image
 
     @staticmethod
@@ -430,7 +425,7 @@ class ColorUtils:
         """Render ``(name, color)`` rows with swatches and HEX codes, in two columns above 12 rows."""
         font = _get_font()
 
-        padding, line_height, swatch, gap = 14, 32, 22, 10
+        padding, line_height, swatch, gap = 14 * _SCALE, 32 * _SCALE, 22 * _SCALE, 10 * _SCALE
         rows = [(name, f"{color:06X}") for name, color in entries]
         columns = 1 if len(rows) <= 12 else 2
         per_column = -(-len(rows) // columns)
@@ -440,29 +435,28 @@ class ColorUtils:
         hex_width = measure.textlength("#DDDDDD", font=font)
         column_width = int(swatch + gap + name_width + gap * 2 + hex_width + padding * 2)
 
-        width = padding + columns * column_width
+        width = max(_MIN_WIDTH, columns * column_width)
         height = padding * 2 + per_column * line_height
-        image = Image.new('RGBA', (width, height), _BOOK_BACKGROUND)
+        image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
 
         for i, (name, hex_value) in enumerate(rows):
-            x = padding + (i // per_column) * column_width
-            y = padding + (i % per_column) * line_height
+            x = (i // per_column) * column_width
+            y = padding + (i % per_column) * line_height + 2 * _SCALE
             fill = _int_to_rgb(int(hex_value, 16))
 
-            draw.rounded_rectangle((x, y + 2, x + swatch, y + 2 + swatch), radius=5, fill=fill,
-                                   outline=_BOOK_MUTED_TEXT, width=1)
-            readable = _contrast_ratio(fill, _BOOK_BACKGROUND[:3]) >= _MIN_READABLE_CONTRAST
-            draw.text((x + swatch + gap, y + 2), name, fill=fill if readable else _BOOK_TEXT, font=font)
-            draw.text((x + swatch + gap + name_width + gap * 2, y + 2), f"#{hex_value}",
-                      fill=_BOOK_MUTED_TEXT, font=font)
+            draw.rounded_rectangle((x, y, x + swatch, y + swatch), radius=5 * _SCALE, fill=fill,
+                                   outline=_NEUTRAL_TEXT, width=_SCALE)
+            readable = _contrast_ratio(fill, _DARK_THEME) >= _MIN_READABLE_CONTRAST
+            _paint_text(image, (x + swatch + gap, y), name, font, [fill if readable else _NEUTRAL_TEXT])
+            _paint_text(image, (x + swatch + gap + name_width + gap * 2, y), f"#{hex_value}", font, [_NEUTRAL_TEXT])
         return image
 
     @staticmethod
     def generate_preset_book_image(entries: list[tuple[str, Colors]]):
         """Render ``(name, colors)`` rows: the name painted in its color or gradient, then the HEX codes."""
         font = _get_font()
-        padding, line_height, gap = 14, 32, 24
+        padding, line_height, gap = 14 * _SCALE, 32 * _SCALE, 24 * _SCALE
 
         rows = []
         for name, colors in entries:
@@ -472,25 +466,25 @@ class ColorUtils:
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         name_width = max(measure.textlength(name, font=font) for name, _, _ in rows)
         codes_width = max(measure.textlength(codes, font=font) for _, codes, _ in rows)
-        width = int(padding * 2 + name_width + gap + codes_width)
+        width = max(_MIN_WIDTH, int(name_width + gap + codes_width + padding))
         height = padding * 2 + len(rows) * line_height
 
-        image = Image.new('RGBA', (width, height), _BOOK_BACKGROUND)
-        draw = ImageDraw.Draw(image)
+        image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         for i, (name, codes, stops) in enumerate(rows):
-            y = padding + i * line_height + 2
-            _paint_text(image, (padding, y), name, font, stops)
-            draw.text((padding + name_width + gap, y), codes, fill=_BOOK_MUTED_TEXT, font=font)
+            y = padding + i * line_height + 2 * _SCALE
+            _paint_text(image, (0, y), name, font, stops)
+            _paint_text(image, (name_width + gap, y), codes, font, [_NEUTRAL_TEXT])
         return image
 
     @staticmethod
     def generate_preview_image(text, color_int, secondary_color_int=None, tertiary_color_int=None):
         font = _get_font()
 
-        padding = 10
-        line_height = 30
-        image = Image.new('RGBA', (400, line_height + padding * 2), (50, 51, 57, 255))
-        _paint_text(image, (padding * 1.5, padding), text, font,
+        padding = 10 * _SCALE
+        line_height = 30 * _SCALE
+        width = max(_MIN_WIDTH, int(font.getlength(text) + padding))
+        image = Image.new('RGBA', (width, line_height + padding * 2), (0, 0, 0, 0))
+        _paint_text(image, (0, padding), text, font,
                     _color_stops(color_int, secondary_color_int, tertiary_color_int))
         return image
 

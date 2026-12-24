@@ -3,7 +3,7 @@
 import asyncio
 import functools
 
-from utils.color_format import adjust_lightness, decode_slots, decode_style, gradient_suggestions, harmony_colors
+from utils.color_format import ColorUtils, adjust_lightness, decode_slots, decode_style, gradient_suggestions, harmony_colors
 from utils.color_names import find_colors
 from utils.history_manager import pack_color, unpack_color
 from utils.role_manager import move_roles_to_block
@@ -108,6 +108,21 @@ def test_color_book_groups_fit_a_dropdown():
         assert 1 <= len(rows) <= 25 and len({name for name, _ in rows}) == len(rows)
         for name, colors in rows:  # the picked value goes through the /set parser
             assert parse_static_style(name.lower())[0] == (colors if colors[0] else (1, None, None))
+
+
+def test_images_are_sharp_and_transparent():
+    red, white = 0xFF0000, 0xFFFFFF
+    long_nick = ColorUtils.generate_preview_image("W" * 32, red)
+    images = [ColorUtils.generate_preview_image("nick", red), long_nick,
+              ColorUtils.generate_preview_image(" ", red),
+              ColorUtils.generate_color_list_image("nick", [red, (red, white)]),
+              ColorUtils.generate_color_book_image([("Red", red)]),
+              ColorUtils.generate_preset_book_image([("Red", (red, white, None))])]
+    for image in images:
+        assert image.width >= 1200 and image.getpixel((0, 0))[3] == 0
+    assert long_nick.getbbox()[2] < long_nick.width  # not cut off
+    # glyph edges keep the full color, only their alpha changes
+    assert {color[:3] for _, color in images[0].getcolors() if color[3]} == {(255, 0, 0)}
 
 
 def test_find_colors():
