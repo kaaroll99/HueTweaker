@@ -1,5 +1,5 @@
 ---
-cover: .gitbook/assets/banner.gif
+cover: .gitbook/assets/banner.webp
 coverY: 0
 layout:
   width: default
