@@ -152,7 +152,7 @@ check:
 colors:
   name: colors
   desc: >-
-    Browse gradient presets and CSS color names with their HEX codes: 🎄 Christmas (festive
+    Browse gradient presets and CSS color names with their HEX codes: <a:bucket_christmas:1585642107710742620> Christmas (festive
     gradients and colors) first, then Gradients and color groups (red, green, blue...).
     Pick a group from the first menu and a color to set from the second.
 

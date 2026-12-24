@@ -19,8 +19,17 @@ CHRISTMAS_GRADIENTS = ("Christmas", "Peppermint", "Snowfall", "Evergreen", "Ging
 CHRISTMAS_COLORS = ("Crimson", "FireBrick", "ForestGreen", "SeaGreen", "Gold", "GoldenRod", "Snow", "Silver")
 
 GROUP_EMOJI = {
-    CHRISTMAS: "🎄", GRADIENTS: "<a:gradient:1585626343809360027>", "Red": "🟥", "Pink": "🩷", "Orange": "🟧", "Yellow": "🟨", "Purple": "🟪",
-    "Green": "🟩", "Blue": "🟦", "Brown": "🟫", "White": "⬜", "Gray": "⬛",
+    CHRISTMAS: "<a:bucket_christmas:1585642107710742620>", GRADIENTS: "<a:bucket_gradients:1585642109619409109>",
+    "Red": "<a:bucket_red:1585642120566284449>",
+    "Pink": "<a:bucket_pink:1585642116502265927>",
+    "Orange": "<a:bucket_orange:1585642114656641066>",
+    "Yellow": "<a:bucket_yellow:1585642124819304479>",
+    "Purple": "<a:bucket_purple:1585642118309748909>",
+    "Green": "<a:bucket_green:1585642112995827884>",
+    "Blue": "<a:bucket_blue:1585642104393044111>",
+    "Brown": "<a:bucket_brown:1585642105873637400>",
+    "White": "<a:bucket_white:1585642122738929845>",
+    "Gray": "<a:bucket_gray:1585642111410249840>",
 }
 
 
@@ -124,7 +133,7 @@ class ColorBookView(discord.ui.LayoutView):
         elif group == GRADIENTS:
             title = self.msg['colors_gradients_title']
         else:
-            title = self.msg['colors_title'].format(group, color_groups()[group][0].lower())
+            title = self.msg['colors_title'].format(group, color_groups()[group][0].lower(), emoji=GROUP_EMOJI[group])
         add_text(container, title)
 
         gallery = discord.ui.MediaGallery()

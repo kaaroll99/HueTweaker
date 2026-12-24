@@ -1,5 +1,6 @@
 # Icons: check = done, warn = an error or a caution, bubble = a hint, history (hourglass) = wait, star = a top.gg vote,
-# logo = the bot itself; a title or a tip takes the icon its command has in /help (views/help.py).
+# logo = the bot itself; a title or a tip takes the icon its command has in /help (views/help.py),
+# a color group its paint bucket (views/colors.py, GROUP_EMOJI).
 # Layout: the first paragraph is the main message; a blank line puts what follows below a separator (views/global_view.py,
 # add_text). A warning that is the main message is a ### heading; one below another message is plain text. No bold.
 
@@ -39,7 +40,7 @@ tip_set_limit: "-# <a:star:1585626374318858351> That was your last free color ch
 
 #welcome (sent once when the bot joins a server, cogs/joinListener.py)
 welcome: |
-  ## 👋 Thanks for adding HueTweaker!
+  ## <a:logo:1585611463043711017> Thanks for adding HueTweaker!
   Every member can now pick their own username color.
 
   **<a:gear:1585626340797976626> Admins**
@@ -123,16 +124,16 @@ harmony_no_hue: |
 
 #colors
 colors_title: |
-  ### <a:book:1585626313702514810> {} colors
+  ### {emoji} {} colors
 
   <a:bubble:1585626316407836693> Pick a color below to set it, or use its name or HEX with `/set`, e.g. `/set {}`.
 colors_christmas_title: |
-  ### 🎄 Christmas
+  ### <a:bucket_christmas:1585642107710742620> Christmas
 
   <a:bubble:1585626316407836693> Pick a color or gradient below to set it.
   <a:gradient:1585626343809360027> Gradients need Server Boost and a top.gg vote, single colors don't.
 colors_gradients_title: |
-  ### <a:gradient:1585626343809360027> Gradients
+  ### <a:bucket_gradients:1585642109619409109> Gradients
 
   <a:bubble:1585626316407836693> Pick a gradient below to set it, or use its name with `/gradient`, e.g. `/gradient sunset`. Needs Server Boost and a top.gg vote.
 

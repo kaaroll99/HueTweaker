@@ -6,7 +6,7 @@ from constants import ACCENT_COLOR
 from core.database import model
 from utils.color_format import ColorUtils, Colors, decode_slots, format_colors_label
 from views.global_view import (GlobalLayout, add_text, error_description, make_color_button, make_docs_button,
-                               make_invite_button, reject_other_user, safe_defer)
+                               make_invite_button, reject_other_user, safe_defer, style_emoji)
 from views.set import apply_from_button
 
 logger = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ class RemoveSelect(discord.ui.ActionRow['FavoritesView']):
         self.docs_page = docs_page
 
         self.children[0].options = [
-            discord.SelectOption(label=f"{pos}. {format_colors_label(*style)}"[:100], value=str(slot))
+            discord.SelectOption(label=f"{pos}. {format_colors_label(*style)}"[:100], value=str(slot), emoji=style_emoji(*style[1:]))
             for pos, (slot, style) in enumerate(colors, start=1)
         ]
 

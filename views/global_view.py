@@ -66,12 +66,17 @@ def make_docs_button(page: str = "", label: str = "See documentation") -> discor
     )
 
 
-def make_color_button(number: int, secondary: int | None = None, tertiary: int | None = None) -> discord.ui.Button:
-    """Numbered button that sets a color: a brush for a solid one, a roller for a gradient, sparkles for holographic."""
+def style_emoji(secondary: int | None = None, tertiary: int | None = None) -> str:
+    """The icon of a color style: a brush for a solid color, a roller for a gradient, sparkles for holographic."""
     if secondary is None:
-        return discord.ui.Button(label=str(number), emoji="<a:brush:1585635302993567927>", style=discord.ButtonStyle.secondary)
-    emoji = "<a:gradient:1585626343809360027>" if tertiary is None else "<a:holo:1585626350692339834>"
-    return discord.ui.Button(label=str(number), emoji=emoji, style=discord.ButtonStyle.primary)
+        return "<a:brush:1585635302993567927>"
+    return "<a:gradient:1585626343809360027>" if tertiary is None else "<a:holo:1585626350692339834>"
+
+
+def make_color_button(number: int, secondary: int | None = None, tertiary: int | None = None) -> discord.ui.Button:
+    """Numbered button that sets a color, with its ``style_emoji``; blurple for a gradient or holographic."""
+    style = discord.ButtonStyle.secondary if secondary is None else discord.ButtonStyle.primary
+    return discord.ui.Button(label=str(number), emoji=style_emoji(secondary, tertiary), style=style)
 
 
 def add_text(container: discord.ui.Container, text: str, maxsplit: int = 0) -> list[discord.ui.Item]:

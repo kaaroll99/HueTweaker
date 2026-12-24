@@ -2,7 +2,7 @@ import discord
 
 from constants import ACCENT_COLOR, BANNER_URL
 from utils.color_format import Colors, format_colors_label
-from views.global_view import make_docs_button, make_invite_button
+from views.global_view import make_docs_button, make_invite_button, style_emoji
 from views.set import apply_from_button
 
 
@@ -15,6 +15,7 @@ class ColorSelect(discord.ui.ActionRow['SelectView']):
                 label=f"Color {i}",
                 value=str(slot),
                 description=format_colors_label(*style)[:100],
+                emoji=style_emoji(*style[1:]),
             )
             for i, (slot, style) in enumerate(color_options, start=1)
         ]
