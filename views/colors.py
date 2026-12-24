@@ -7,7 +7,7 @@ import discord
 from constants import ACCENT_COLOR
 from utils.color_format import ColorUtils, Colors, color_presets, format_colors_label
 from utils.data_loader import load_json
-from views.global_view import make_docs_button, make_invite_button
+from views.global_view import add_text, make_docs_button, make_invite_button, reject_other_user
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +102,7 @@ class ColorPick(discord.ui.ActionRow['ColorBookView']):
         options=[]
     )
     async def select_callback(self, interaction: discord.Interaction, select: discord.ui.Select):
-        if not await self.view.reject_other_user(interaction):
+        if not await reject_other_user(interaction, self.view.msg, self.view.author_id):
             await self.view.on_set(interaction, select.values[0])
 
 
@@ -125,7 +125,7 @@ class ColorBookView(discord.ui.LayoutView):
             title = self.msg['colors_gradients_title']
         else:
             title = self.msg['colors_title'].format(group, color_groups()[group][0].lower())
-        container.add_item(discord.ui.TextDisplay(title))
+        add_text(container, title)
 
         gallery = discord.ui.MediaGallery()
         gallery.add_item(media="attachment://" + self.file.filename)
@@ -139,15 +139,8 @@ class ColorBookView(discord.ui.LayoutView):
 
         self.add_item(container)
 
-    async def reject_other_user(self, interaction: discord.Interaction) -> bool:
-        """Answer someone other than the author and return True; return False for the author."""
-        if self.author_id is None or interaction.user.id == self.author_id:
-            return False
-        await interaction.response.send_message(self.msg['revert_not_author'], ephemeral=True)
-        return True
-
     async def show_group(self, interaction: discord.Interaction, group: str) -> None:
-        if await self.reject_other_user(interaction):
+        if await reject_other_user(interaction, self.msg, self.author_id):
             return
 
         view = ColorBookView(self.msg, group, self.author_id, self.docs_page, self.on_set)

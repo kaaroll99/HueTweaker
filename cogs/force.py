@@ -54,7 +54,7 @@ class ForceCog(BaseCog):
 
             warning = await hidden_warning(self.db, self.msg, member, result)
             if warning:
-                description = f"{description.rstrip()}\n{warning}"
+                description = f"{description.rstrip()}\n\n{warning}"
             view = Layout.from_result(self.msg, result, interaction.user.id, description, owner_buttons=False)
             await self.respond(interaction, view)
 

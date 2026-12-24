@@ -203,7 +203,7 @@ def test_suggested_colors_run_the_set_flow():
 
         stranger = SimpleNamespace(user=SimpleNamespace(id=2), response=SimpleNamespace(send_message=AsyncMock()))
         await solid.callback(stranger)
-        assert stranger.response.send_message.await_count == 1 and set_cog._apply_color.await_count == 0
+        assert "view" in stranger.response.send_message.await_args.kwargs and set_cog._apply_color.await_count == 0
 
         author = SimpleNamespace(user=SimpleNamespace(id=1))
         await solid.callback(author)
@@ -235,6 +235,31 @@ def test_commands_sync_at_startup():
     assert asyncio.run(synced(False)) == []  # a sync without a failed cog would delete its commands
     refused = discord.Forbidden(Mock(status=403, reason="Forbidden"), "no access")
     assert asyncio.run(synced(True, (refused, None))) == [DEV_GUILD_ID, None]  # the bot starts anyway
+
+
+def test_message_parts_stay_apart():
+    """The main message, a warning and a tip are separate displays; Undo drops the warning, not the tip."""
+    import discord
+    from utils.data_loader import load_yml
+    from views.global_view import GlobalLayout
+    from views.set import Layout
+
+    def parts(view):
+        return [item.content if isinstance(item, discord.ui.TextDisplay) else type(item).__name__ for item in view.children[0].children]
+
+    async def check():
+        messages = load_yml("assets/messages.yml")
+        assert parts(GlobalLayout(messages, "Main\n\nHint\n", tip="Tip")) == [
+            "Main", "Separator", "Hint", "Separator", "ActionRow", "Separator", "Tip"]
+        assert parts(GlobalLayout(messages, "Main\nsame part")) == ["Main\nsame part", "Separator", "ActionRow"]
+        view = Layout(messages, (0xFF, None, None), description="Main\n\nWarning", tip="Tip")
+        view._set_description("Reverted")
+        assert parts(view) == ["Reverted", "Separator", "ActionRow", "Separator", "Tip"]
+        # Warnings are plain text: a heading or nothing, never bold.
+        warn = next(text for text in messages.values() if "<a:warn:" in text)
+        icon = warn[warn.index("<a:warn:"):].split(">")[0] + ">"
+        assert not [key for key, text in messages.items() for line in text.splitlines() if icon in line and "**" in line]
+    asyncio.run(check())
 
 
 def test_dev_messages_previews():

@@ -39,9 +39,7 @@ class SetupView(discord.ui.LayoutView):
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
 
-        container.add_item(discord.ui.TextDisplay(self.msg['setup_select_embed_desc']))
-        container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
-        color_list = ""
+        color_list = f"### {self.msg['available_colors']}\n"
         for i in range(1, SLOT_COUNT + 1):
             style = decode_style(self.colors_data.get(f"hex_{i}"))
             if style:
@@ -50,6 +48,8 @@ class SetupView(discord.ui.LayoutView):
                 color_list += f"**{i}.** -\n"
 
         container.add_item(discord.ui.TextDisplay(color_list))
+        container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+        container.add_item(discord.ui.TextDisplay(self.msg['setup_select_embed_desc']))
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
 
         docs_button = make_docs_button("commands/setup-select")

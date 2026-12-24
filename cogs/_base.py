@@ -95,12 +95,6 @@ class BaseCog(commands.Cog):
         key = random.choice(tip_pool(source, colors, "ENHANCED_ROLE_COLORS" in interaction.guild.features))
         return self.msg['tip_' + key].format(**await self.tip_mentions())
 
-    async def add_tip(
-        self, interaction: discord.Interaction, text: str, source: str, colors: Colors | None = None
-    ) -> str:
-        """Return ``text`` with a ``random_tip`` in the line below."""
-        return f"{text.rstrip()}\n{await self.random_tip(interaction, source, colors)}"
-
     async def handle_cooldown_error(
         self, interaction: discord.Interaction, error: app_commands.CommandOnCooldown
     ) -> None:

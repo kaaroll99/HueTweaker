@@ -21,8 +21,8 @@ class RemoveCog(BaseCog):
             await interaction.response.defer(ephemeral=True)
             removed = await remove_color_role(self.db, interaction.guild, interaction.user.id)
             description = self.msg['color_remove'] if removed else self.msg['color_remove_no_color']
-            description = await self.add_tip(interaction, description, "remove")
-            await self.respond(interaction, GlobalLayout(self.msg, description, "commands/remove"))
+            tip = await self.random_tip(interaction, "remove")
+            await self.respond(interaction, GlobalLayout(self.msg, description, "commands/remove", tip))
 
         except Exception as e:
             await self.respond(interaction, GlobalLayout(self.msg, self.describe_error(e), "commands/remove"))

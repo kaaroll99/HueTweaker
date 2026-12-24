@@ -1,7 +1,7 @@
 import discord
 
 from constants import ACCENT_COLOR, BANNER_URL, SUPPORT_SERVER_URL
-from views.global_view import make_docs_button
+from views.global_view import add_text, make_docs_button
 
 
 class WelcomeLayout(discord.ui.LayoutView):
@@ -11,7 +11,7 @@ class WelcomeLayout(discord.ui.LayoutView):
         gallery = discord.ui.MediaGallery()
         gallery.add_item(media=BANNER_URL)
         container.add_item(gallery)
-        container.add_item(discord.ui.TextDisplay(description))
+        add_text(container, description)
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.large))
         support_button = discord.ui.Button(
             label="Join support server",

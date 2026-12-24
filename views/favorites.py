@@ -5,7 +5,8 @@ import discord
 from constants import ACCENT_COLOR
 from core.database import model
 from utils.color_format import ColorUtils, Colors, decode_slots, format_colors_label
-from views.global_view import GlobalLayout, error_description, make_docs_button, make_invite_button, safe_defer
+from views.global_view import (GlobalLayout, add_text, error_description, make_color_button, make_docs_button,
+                               make_invite_button, reject_other_user, safe_defer)
 from views.set import apply_from_button
 
 logger = logging.getLogger(__name__)
@@ -34,9 +35,7 @@ class RemoveSelect(discord.ui.ActionRow['FavoritesView']):
 
     @discord.ui.select(placeholder="Remove a favorite...", min_values=1, max_values=1, options=[])
     async def remove_callback(self, interaction: discord.Interaction, select: discord.ui.Select):
-        if self.author_id is not None and interaction.user.id != self.author_id:
-            await interaction.response.send_message(
-                self.msg['revert_not_author'], ephemeral=True)
+        if await reject_other_user(interaction, self.msg, self.author_id):
             return
 
         slot = int(select.values[0])
@@ -61,7 +60,7 @@ class RemoveSelect(discord.ui.ActionRow['FavoritesView']):
         except Exception as e:
             logger.critical("%s[%s] raise critical exception while removing favorite - %r", interaction.user.name, interaction.locale, e)
             try:
-                await interaction.followup.send(error_description(self.msg, e), ephemeral=True)
+                await interaction.followup.send(view=GlobalLayout(self.msg, error_description(self.msg, e)), ephemeral=True)
             except discord.HTTPException:
                 pass
 
@@ -77,7 +76,7 @@ class FavoritesView(discord.ui.LayoutView):
         self.docs_page = docs_page
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
-        container.add_item(discord.ui.TextDisplay(self.msg['favorites_list_title']))
+        add_text(container, self.msg['favorites_list_title'])
 
         gallery = discord.ui.MediaGallery()
         gallery.add_item(media="attachment://" + FAVORITES_IMAGE_NAME)
@@ -86,7 +85,7 @@ class FavoritesView(discord.ui.LayoutView):
 
         buttons = []
         for pos, (slot, style) in enumerate(colors, start=1):
-            button = discord.ui.Button(label=str(pos), style=discord.ButtonStyle.secondary)
+            button = make_color_button(pos, *style[1:])
             button.callback = self._make_apply_callback(style)
             buttons.append(button)
         for start in range(0, len(buttons), 5):

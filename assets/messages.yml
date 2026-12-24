@@ -1,22 +1,26 @@
 # Icons: check = done, warn = an error or a caution, bubble = a hint, history (hourglass) = wait, star = a top.gg vote,
 # logo = the bot itself; a title or a tip takes the icon its command has in /help (views/help.py).
+# Layout: the first paragraph is the main message; a blank line puts what follows below a separator (views/global_view.py,
+# add_text). A warning that is the main message is a ### heading; one below another message is plain text. No bold.
 
 #set
 color_set: |
   ### <a:check:1585626323924287489> Your color has been set to __{}__
 
 color_set_black: |
-  ### <a:check:1585626323924287489> Your color has been set to __{}__. Discord treats pure black as "no color", so it's saved as #000001, which looks the same.
+  ### <a:check:1585626323924287489> Your color has been set to __{}__
+
+  Discord treats pure black as "no color", so it's saved as #000001, which looks the same.
 
 color_same: |
   ### <a:check:1585626323924287489> This color is already set
 
 # color_hidden + one fix, chosen by the placement mode and the bot's role position (views/set.py, hidden_warning)
 color_hidden: |
-  <a:warn:1585626387442569327> **{role} is higher in the role list and has its own color, so that color shows instead.** {fix}
+  <a:warn:1585626387442569327> {role} is higher in the role list and has its own color, so that color shows instead. {fix}
 color_hidden_fix_mode: "An admin can fix it with `/setup toprole mode:auto`."
-color_hidden_fix_bot_role: "An admin can fix it by moving the bot's role above {role} in **Server Settings → Roles**."
-color_hidden_fix_both: "An admin can fix it by moving the bot's role above {role} in **Server Settings → Roles**, then running `/setup toprole mode:auto`."
+color_hidden_fix_bot_role: "An admin can fix it by moving the bot's role above {role} in Server Settings → Roles."
+color_hidden_fix_both: "An admin can fix it by moving the bot's role above {role} in Server Settings → Roles, then running `/setup toprole mode:auto`."
 
 # One of these is added at random under a color change, /check, /remove, /favorites add and a cancelled /set
 # (cogs/_base.py, tip_pool); tip_set_limit replaces it when the last free change was used
@@ -40,13 +44,14 @@ welcome: |
 
   **<a:gear:1585626340797976626> Admins**
   Color roles go right below my role {role}. Keep it above other colored roles, or their colors cover member colors. {setup_toprole} changes where color roles go.
+
   {warnings}
   **<a:palette:1585626361652052009> Everyone**
   {set} `royalblue` sets your color. A HEX code, a color name, `random` or `@user` work too.
   {match} suggests colors that match your avatar, {colors} lists named colors.
   {extras}{help} shows every command.
-welcome_no_manage_roles: "<a:warn:1585626387442569327> I don't have the **Manage Roles** permission, so I can't create color roles yet. Turn it on for {role} in **Server Settings → Roles**.\n"
-welcome_roles_above: "<a:warn:1585626387442569327> {count} colored role(s) sit above {role} and would cover member colors. Drag {role} above them in **Server Settings → Roles**.\n"
+welcome_no_manage_roles: "<a:warn:1585626387442569327> I don't have the Manage Roles permission, so I can't create color roles yet. Turn it on for {role} in Server Settings → Roles.\n"
+welcome_roles_above: "<a:warn:1585626387442569327> {count} colored role(s) sit above {role} and would cover member colors. Drag {role} above them in Server Settings → Roles.\n"
 welcome_gradients: "This server is boosted, so {gradient} and {holographic} work too (after a [top.gg vote](https://top.gg/bot/1209187999934578738/vote)).\n"
 
 #remove
@@ -55,7 +60,10 @@ color_remove_no_color: "### <a:warn:1585626387442569327> No color to remove"
 
 #select
 select_set: "### <a:check:1585626323924287489> Your color has been set to __{}__ from the server palette"
-select_no_colors: "<a:palette:1585626361652052009> **This server has no palette yet.** An admin can create one with `/setup select`."
+select_no_colors: |
+  ### <a:palette:1585626361652052009> This server has no palette yet
+
+  An admin can create one with `/setup select`.
 available_colors: "<a:palette:1585626361652052009> Server palette:"
 
 #vote
@@ -80,32 +88,32 @@ gradient_needs_two: |
 
 #match
 match_title: |
-  **<a:avatar:1585626307566379154> Colors from your avatar:**
+  ### <a:avatar:1585626307566379154> Colors from your avatar
 
   <a:bubble:1585626316407836693> Press a number to set that color, or <a:gradient:1585626343809360027> for the two main colors as a gradient.
 match_no_colors: "### <a:warn:1585626387442569327> Couldn't find colors in your avatar that would be visible as a username."
 
-#share (📣 Share in this channel under a color result); share_text is public
+#share (📣 Share in this channel under a color result); share_text and share_hint (below the image) are public
 share_text: |
   <a:share:1585626370837446717> {user} is wearing __{color}__
-  -# Want your own color? Use {set}
+share_hint: "-# Want your own color? Use {set}"
 share_cooldown: |
-  **<a:history:1585626347995402340> To keep the channel tidy, colors can be shared only once in a while.**
-  **You can share again <t:{}:R>.**
-share_no_permission: "<a:warn:1585626387442569327> You can't write in this channel, so your color can't be shared here."
-share_no_color: "<a:warn:1585626387442569327> You no longer have this color, so there is nothing to share."
+  To keep the channel tidy, colors can be shared only once in a while.
+  You can share again <t:{}:R>.
+share_no_permission: "### <a:warn:1585626387442569327> You can't write in this channel, so your color can't be shared here."
+share_no_color: "### <a:warn:1585626387442569327> You no longer have this color, so there is nothing to share."
 
 #gradient suggestions (🌈 Make it a gradient under a color result)
 gradient_suggest_title: |
-  **<a:gradient:1585626343809360027> Gradients that start with your color:**
+  ### <a:gradient:1585626343809360027> Gradients that start with your color
 
   <a:bubble:1585626316407836693> Press a number to set one. Gradients need a top.gg vote (free, lasts 12 hours).
 
 #harmony
 harmony_title: |
-  **<a:wheel:1585626390663790692> Colors that go well with __{}__:**
+  ### <a:wheel:1585626390663790692> Colors that go well with __{}__
 
-  <a:palette:1585626361652052009> **1** complementary · **2-3** analogous · **4-5** triadic
+  <a:brush:1585635302993567927> **1** complementary · **2-3** analogous · **4-5** triadic
   <a:gradient:1585626343809360027> **6** your color + complementary · **7** analogous gradient
   <a:bubble:1585626316407836693> Press a number to set that color or gradient.
 harmony_no_hue: |
@@ -130,7 +138,7 @@ colors_gradients_title: |
 
 #find
 find_title: |
-  **<a:search:1585626368144842866> Colors with this name:**
+  ### <a:search:1585626368144842866> Colors with this name
 
   <a:bubble:1585626316407836693> Press a number to set that color.
 find_none: |
@@ -140,7 +148,10 @@ find_none: |
 
 #force set
 force_set_set: "### <a:check:1585626323924287489> Color has been set for {} to __{}__"
-force_set_black: "### <a:check:1585626323924287489> Color has been set for {} to __{}__. Discord treats pure black as \"no color\", so it's saved as #000001, which looks the same."
+force_set_black: |
+  ### <a:check:1585626323924287489> Color has been set for {} to __{}__
+
+  Discord treats pure black as "no color", so it's saved as #000001, which looks the same.
 
 #force remove
 force_remove_remove: "### <a:check:1585626323924287489> Color has been removed for {}"
@@ -162,7 +173,7 @@ purge_confirm: |
   ### <a:trash:1585626384817201232> Are you sure you want to remove all roles with user colors?
 
 
-  <a:warn:1585626387442569327> **This can't be undone.**
+  <a:warn:1585626387442569327> This can't be undone.
 bttn_ind: "CONFIRM"
 purge_ok: "### <a:check:1585626323924287489> All color roles have been removed ({} deleted)."
 purge_partial: |
@@ -201,7 +212,7 @@ help_desc: |
   **For admins:** `/force`, `/setup`, `/refactor`
   **Right-click a member → Apps:** Copy color, Check color
 
-  **<a:bubble:1585626316407836693> Select one of the available commands from the list to learn more.**
+  <a:bubble:1585626316407836693> Select one of the available commands from the list to learn more.
 com_syntax: "<a:docs:1585626331281105008> Command syntax:"
 com_example: "<a:bubble:1585626316407836693> Command example:"
 
@@ -218,14 +229,12 @@ color_format_solid: |
 
   Use a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk, __random__ or @user. Gradient presets don't work here. Only know the name? Try `/find blood red`. [All formats](https://huetweaker.gitbook.io/docs/main/colors#color-formats)
 color_format_palette: |
-  ### <a:warn:1585626387442569327> Nothing was changed
-
-  Enter a position from 1 to 10 and a color: a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk or a preset (__sunset__). __random__ and @user don't work here.
+  <a:warn:1585626387442569327> Nothing was changed. Enter a position from 1 to 10 and a color: a HEX code (__F5DF4D__), a [CSS color name](https://huetweaker.gitbook.io/docs/main/colors) (__royalblue__), rgb/hsl/cmyk or a preset (__sunset__). __random__ and @user don't work here.
 user_no_color: "### <a:warn:1585626387442569327> This member has no HueTweaker color"
 err_50013: |
   ### <a:warn:1585626387442569327> The bot does not have permissions to perform this operation.
 
-  An admin can fix it in **Server Settings → Roles**: turn on **Manage Roles** for the bot's role and drag that role above the color roles. [More help](https://huetweaker.gitbook.io/docs/main/troubleshooting)
+  An admin can fix it in Server Settings → Roles: turn on Manage Roles for the bot's role and drag that role above the color roles. [More help](https://huetweaker.gitbook.io/docs/main/troubleshooting)
 
 err_role_limit: |
   ### <a:warn:1585626387442569327> This server has reached Discord's limit of 250 roles.
@@ -233,33 +242,30 @@ err_role_limit: |
   Ask an administrator to delete unused roles (or run `/force purge`) before setting a new color.
 
 err_670006: |
-  <a:warn:1585626387442569327> **Gradients and holographic aren't available on this server.**
+  ### <a:warn:1585626387442569327> Gradients and holographic aren't available on this server.
 
   They need Server Boost: Discord unlocks gradient role colors on boosted servers.
 
 err_http: |
-  <a:warn:1585626387442569327> **A Discord API error occurred, so I couldn't complete the action.**
+  ### <a:warn:1585626387442569327> A Discord API error occurred, so I couldn't complete the action.
 
   {} - {}
 cool_down: |
-  **<a:history:1585626347995402340> Please wait a moment.**
-  **You can try again <t:{}:R>.**
-no_permissions: "<a:warn:1585626387442569327> You don't have permission to use this command."
-not_author: "<a:warn:1585626387442569327> Only the person who ran the command can use this."
-revert_not_author: "<a:warn:1585626387442569327> Only the person who ran the command can use these buttons."
+  Please wait a moment.
+  You can try again <t:{}:R>.
+no_permissions: "### <a:warn:1585626387442569327> You don't have permission to use this command."
+not_author: "### <a:warn:1585626387442569327> Only the person who ran the command can use this."
+revert_not_author: "### <a:warn:1585626387442569327> Only the person who ran the command can use these buttons."
 
-color_reverted: |
-  <a:check:1585626323924287489> **Color has been reverted to __{}__**
-
-  <a:logo:1585611463043711017> [Add HueTweaker to your server!](https://discord.com/api/oauth2/authorize?client_id=1209187999934578738&permissions=1099981745184&scope=bot)
+color_reverted: "### <a:check:1585626323924287489> Color has been reverted to __{}__"
 
 revert_button: "Undo to previous color"
 
-revert_not_found: "<a:warn:1585626387442569327> **The color role no longer exists, nothing to revert.**"
+revert_not_found: "### <a:warn:1585626387442569327> The color role no longer exists, nothing to revert."
 
-revert_changed: "<a:warn:1585626387442569327> **The color was changed again since, so this undo no longer applies.**"
+revert_changed: "### <a:warn:1585626387442569327> The color was changed again since, so this undo no longer applies."
 
-revert_removed: "<a:check:1585626323924287489> **Color has been removed. You had no color before this change.**"
+revert_removed: "### <a:check:1585626323924287489> Color has been removed. You had no color before this change."
 
 setup_select_embed_desc: |
   <a:palette:1585626361652052009> Use the button below to add or edit colors: a HEX code, a CSS name, two colors for a gradient, or a preset name (e.g. sunset).
@@ -277,7 +283,7 @@ setup_select_form_pl_secondary: "tomato"
 
 #history
 history_title: |
-  **<a:history:1585626347995402340> Color history:**
+  ### <a:history:1585626347995402340> Color history
 
   <a:bubble:1585626316407836693> The history is ordered from the newest. Every color change is saved here, including gradients.
 
@@ -288,12 +294,15 @@ history_restored: |
 
 #favorites
 favorites_list_title: |
-  **<a:fav:1585626337786339358> Your favorite colors:**
+  ### <a:fav:1585626337786339358> Your favorite colors
 
   <a:palette:1585626361652052009> Use the buttons to set a color.
   <a:trash:1585626384817201232> Use the dropdown to remove a color.
 
-favorites_no_colors: "### <a:fav:1585626337786339358> You don't have any favorite colors yet. Add one with `/favorites add`."
+favorites_no_colors: |
+  ### <a:fav:1585626337786339358> You don't have any favorite colors yet
+
+  Add one with `/favorites add`.
 
 favorites_added: |
   ### <a:check:1585626323924287489> Added __{}__ to your favorites
@@ -303,7 +312,10 @@ favorites_applied: |
 
 favorites_duplicate: "### <a:warn:1585626387442569327> __{}__ is already in your favorites."
 
-favorites_full: "### <a:warn:1585626387442569327> Your favorites list is full (10/10). Remove a color first."
+favorites_full: |
+  ### <a:warn:1585626387442569327> Your favorites list is full (10/10)
+
+  Remove a color first.
 
 confirm_color: "### <a:palette:1585626361652052009> Please confirm your color selection:"
 cancelled: "### <a:back:1585626310850514974> Action has been cancelled. Colors were not changed."

@@ -4,7 +4,7 @@ import discord
 from discord.ext import commands
 
 from constants import ACCENT_COLOR, BANNER_URL, DOCS_BASE_URL, SUPPORT_SERVER_URL
-from views.global_view import GlobalLayout, make_invite_button
+from views.global_view import GlobalLayout, add_text, make_invite_button
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +68,7 @@ class HelpView(discord.ui.LayoutView):
         self.description = description or self.msg['help_desc'].format(len(bot.guilds))
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
-        container.add_item(discord.ui.TextDisplay(self.description))
+        add_text(container, self.description, maxsplit=1 if docs_button else 0)  # a command page: only its title apart
 
         if self.docs_button:
             docs_button_body = discord.ui.Button(

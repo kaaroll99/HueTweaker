@@ -4,7 +4,7 @@ import discord
 
 from constants import ACCENT_COLOR
 from utils.role_manager import purge_color_roles
-from views.global_view import GlobalLayout, error_description, safe_defer
+from views.global_view import GlobalLayout, add_text, error_description, reject_other_user, safe_defer
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class PurgeView(discord.ui.LayoutView):
         self.description = description
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
-        container.add_item(discord.ui.TextDisplay(self.description))
+        add_text(container, self.description)
 
         if confirm:
             container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.large))
@@ -27,11 +27,7 @@ class PurgeView(discord.ui.LayoutView):
         self.add_item(container)
 
     async def _on_confirm(self, interaction: discord.Interaction):
-        if interaction.user.id != self.author_id:
-            await interaction.response.send_message(
-                self.msg['not_author'],
-                ephemeral=True
-            )
+        if await reject_other_user(interaction, self.msg, self.author_id, "not_author"):
             return
 
         # Deleting roles can take far longer than the 3 s an interaction stays valid: ack first.

@@ -1,13 +1,13 @@
 import discord
 
 from constants import ACCENT_COLOR
-from views.global_view import make_docs_button
+from views.global_view import add_text, make_color_button, make_docs_button, reject_other_user
 
 
 class MatchView(discord.ui.LayoutView):
     """Suggested colors (``/match``, ``/harmony``, ``/find``, 🌈 Make it a gradient): numbered buttons, 5 per row.
 
-    An entry is a color int or a ``(primary, secondary)`` gradient, which gets a 🌈 button.
+    An entry is a color int or a ``(primary, secondary)`` gradient (see ``make_color_button``).
     A press calls ``on_set(interaction, color, secondary)`` with HEX codes (``BaseCog.set_flow``).
     """
 
@@ -21,7 +21,7 @@ class MatchView(discord.ui.LayoutView):
         self.on_set = on_set
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
-        container.add_item(discord.ui.TextDisplay(description))
+        add_text(container, description)
 
         gallery = discord.ui.MediaGallery()
         gallery.add_item(media="attachment://" + file.filename)
@@ -31,10 +31,7 @@ class MatchView(discord.ui.LayoutView):
         buttons = []
         for i, entry in enumerate(entries, start=1):
             primary, secondary = entry if isinstance(entry, tuple) else (entry, None)
-            if secondary is None:
-                button = discord.ui.Button(label=str(i), style=discord.ButtonStyle.secondary)
-            else:
-                button = discord.ui.Button(label=str(i), emoji="<a:gradient:1585626343809360027>", style=discord.ButtonStyle.primary)
+            button = make_color_button(i, secondary)
             button.callback = self._make_callback(primary, secondary)
             buttons.append(button)
         for start in range(0, len(buttons), 5):
@@ -45,8 +42,7 @@ class MatchView(discord.ui.LayoutView):
 
     def _make_callback(self, primary: int, secondary: int | None):
         async def _callback(interaction: discord.Interaction):
-            if interaction.user.id != self.author_id:
-                await interaction.response.send_message(self.msg['revert_not_author'], ephemeral=True)
+            if await reject_other_user(interaction, self.msg, self.author_id):
                 return
             await self.on_set(interaction, f"{primary:06x}", None if secondary is None else f"{secondary:06x}")
         return _callback

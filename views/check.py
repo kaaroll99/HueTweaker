@@ -1,7 +1,7 @@
 import discord
 
 from constants import ACCENT_COLOR, DOCS_BASE_URL
-from views.global_view import make_invite_button
+from views.global_view import add_tip, make_invite_button
 
 
 class CheckLayout(discord.ui.LayoutView):
@@ -14,7 +14,7 @@ class CheckLayout(discord.ui.LayoutView):
         on_set=None,
         tip: str = "",
     ):
-        """``tip`` is a line under the image. ``on_set(interaction)`` runs when the "Set as my color" button is pressed; no button without it."""
+        """``tip`` is a line under the buttons. ``on_set(interaction)`` runs when the "Set as my color" button is pressed; no button without it."""
         super().__init__()
         self.msg = messages
 
@@ -31,8 +31,6 @@ class CheckLayout(discord.ui.LayoutView):
         gallery = discord.ui.MediaGallery()
         gallery.add_item(media=image)
         container.add_item(gallery)
-        if tip:
-            container.add_item(discord.ui.TextDisplay(tip))
 
         docs_button = discord.ui.Button(
             label="Check more colors",
@@ -46,5 +44,6 @@ class CheckLayout(discord.ui.LayoutView):
             set_button.callback = on_set
             buttons.insert(0, set_button)
         container.add_item(discord.ui.ActionRow(*buttons))
+        add_tip(container, tip)
 
         self.add_item(container)

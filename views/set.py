@@ -14,7 +14,8 @@ from utils.role_manager import (TOPROLE_MODE_AUTO, ApplyResult, ColorChangedSinc
                                 colored_roles_above, get_toprole_mode, revert_color_role, role_colors)
 from utils.vote_manager import UsageQuota
 from views.cooldown import CooldownLayout
-from views.global_view import GlobalLayout, error_description, gradient_gate, make_invite_button, safe_defer
+from views.global_view import (GlobalLayout, add_text, add_tip, error_description, gradient_gate, make_invite_button,
+                               reject_other_user, safe_defer)
 from views.match import MatchView
 
 logger = logging.getLogger(__name__)
@@ -66,11 +67,12 @@ def share_view(messages: dict, user: discord.Member, colors: Colors, set_mention
     """Return the public "Share in this channel" message and the image it shows."""
     image = ColorUtils.generate_preview_image(user.display_name, *colors)
     file = discord.File(fp=ColorUtils.to_bytes(image), filename="color_share.png")
-    text = messages['share_text'].format(user=user.mention, color=format_colors_label(*colors), set=set_mention)
+    text = messages['share_text'].format(user=user.mention, color=format_colors_label(*colors))
     view = discord.ui.LayoutView()
     view.add_item(discord.ui.Container(
         discord.ui.TextDisplay(text),
         discord.ui.MediaGallery(discord.MediaGalleryItem("attachment://" + file.filename)),
+        discord.ui.TextDisplay(messages['share_hint'].format(set=set_mention)),
         accent_colour=discord.Color(colors[0]),
     ))
     return view, file
@@ -84,6 +86,7 @@ class Layout(discord.ui.LayoutView):
     ``undo_lock=True`` disables the button (nothing changed).
     ``owner_buttons`` adds ⭐ Save to favorites, 📣 Share in this channel and, with ``gradients`` (the server has Server Boost)
     for a solid color, 🌈 Make it a gradient; off for ``/force set``, where the color isn't the author's.
+    ``tip`` is a line below the buttons.
     """
 
     def __init__(
@@ -97,6 +100,7 @@ class Layout(discord.ui.LayoutView):
         undo_lock: bool = False,
         owner_buttons: bool = False,
         gradients: bool = False,
+        tip: str = "",
     ):
         super().__init__()
         self.msg = messages
@@ -108,9 +112,8 @@ class Layout(discord.ui.LayoutView):
         self.description = description
         self.undo_lock = undo_lock
 
-        container = discord.ui.Container(accent_colour=self.color)
-        self.text_display = discord.ui.TextDisplay(self.description)
-        container.add_item(self.text_display)
+        container = self.container = discord.ui.Container(accent_colour=self.color)
+        self.text_display, *self.details = add_text(container, self.description)
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.large))
 
         self.revert_btn = discord.ui.Button(
@@ -138,6 +141,7 @@ class Layout(discord.ui.LayoutView):
                 buttons.append(gradient_btn)
 
         container.add_item(discord.ui.ActionRow(*buttons, make_invite_button()))
+        add_tip(container, tip)
 
         self.add_item(container)
 
@@ -149,6 +153,7 @@ class Layout(discord.ui.LayoutView):
         author_id: int,
         description: str,
         owner_buttons: bool = True,
+        tip: str = "",
     ) -> "Layout":
         """Build the result view from an ``ApplyResult``; Undo is disabled when nothing changed."""
         return cls(
@@ -161,24 +166,19 @@ class Layout(discord.ui.LayoutView):
             undo_lock=not result.changed,
             owner_buttons=owner_buttons,
             gradients="ENHANCED_ROLE_COLORS" in result.role.guild.features,
+            tip=tip,
         )
 
     def _set_description(self, description: str) -> None:
+        """Replace the main message after Undo; the details (a warning about the color) no longer apply."""
         self.description = description
         self.text_display.content = description
-
-    async def _reject_other_user(self, interaction: discord.Interaction) -> bool:
-        """Answer someone other than the author and return True; return False for the author."""
-        if interaction.user.id == self.author_id:
-            return False
-        try:
-            await interaction.response.send_message(self.msg["revert_not_author"], ephemeral=True)
-        except discord.HTTPException:
-            pass
-        return True
+        for item in self.details:
+            self.container.remove_item(item)
+        self.details = []
 
     async def _on_favorite(self, interaction: discord.Interaction):
-        if await self._reject_other_user(interaction) or not await safe_defer(interaction, ephemeral=True, thinking=True):
+        if await reject_other_user(interaction, self.msg, self.author_id) or not await safe_defer(interaction, ephemeral=True, thinking=True):
             return
         label = format_colors_label(*self.set_colors)
         try:
@@ -189,13 +189,13 @@ class Layout(discord.ui.LayoutView):
         except Exception as e:
             logger.warning("%s[%s] failed to save favorite: %r", interaction.user.name, interaction.locale, e)
             try:
-                await interaction.followup.send(error_description(self.msg, e), ephemeral=True)
+                await interaction.followup.send(view=GlobalLayout(self.msg, error_description(self.msg, e)), ephemeral=True)
             except discord.HTTPException:
                 pass
 
     async def _on_share(self, interaction: discord.Interaction):
         """Post the author's current color publicly in this channel, without pings."""
-        if await self._reject_other_user(interaction):
+        if await reject_other_user(interaction, self.msg, self.author_id):
             return
         user = interaction.user
         try:
@@ -223,13 +223,13 @@ class Layout(discord.ui.LayoutView):
         except Exception as e:
             logger.warning("%s[%s] failed to share color: %r", user.name, interaction.locale, e)
             try:
-                await interaction.followup.send(error_description(self.msg, e), ephemeral=True)
+                await interaction.followup.send(view=GlobalLayout(self.msg, error_description(self.msg, e)), ephemeral=True)
             except discord.HTTPException:
                 pass
 
     async def _on_gradient(self, interaction: discord.Interaction):
         """Show gradients that start with this color; setting one runs the /set flow (vote, preview)."""
-        if await self._reject_other_user(interaction):
+        if await reject_other_user(interaction, self.msg, self.author_id):
             return
         image = ColorUtils.generate_color_list_image(interaction.user.display_name, self.gradient_entries)
         file = discord.File(fp=ColorUtils.to_bytes(image), filename="gradient_suggestions.png")
@@ -241,7 +241,7 @@ class Layout(discord.ui.LayoutView):
                     format_colors_label(*self.set_colors))
 
     async def _on_revert(self, interaction: discord.Interaction):
-        if await self._reject_other_user(interaction):
+        if await reject_other_user(interaction, self.msg, self.author_id):
             return
 
         if not await safe_defer(interaction):
@@ -274,7 +274,7 @@ class Layout(discord.ui.LayoutView):
         except Exception as e:
             logger.warning("%s[%s] failed to revert color: %r", interaction.user.name, interaction.locale, e)
             try:
-                await interaction.followup.send(error_description(self.msg, e), ephemeral=True)
+                await interaction.followup.send(view=GlobalLayout(self.msg, error_description(self.msg, e)), ephemeral=True)
             except discord.HTTPException:
                 pass
 
@@ -295,8 +295,7 @@ async def apply_from_button(
     ``gradient_gate``; the result is sent as a ``Layout`` with Undo.
     """
     msg = view.msg
-    if view.author_id is not None and interaction.user.id != view.author_id:
-        await interaction.response.send_message(msg['revert_not_author'], ephemeral=True)
+    if await reject_other_user(interaction, msg, view.author_id):
         return
     if not await safe_defer(interaction, ephemeral=True, thinking=True):
         return
@@ -321,18 +320,19 @@ async def apply_from_button(
         else:
             description = msg['color_same']
 
+        tip = ""
         warning = await hidden_warning(db, msg, interaction.user, result)
         if warning:
-            description = f"{description.rstrip()}\n{warning}"
+            description = f"{description.rstrip()}\n\n{warning}"
         elif result.changed:
-            description = await view.bot.get_cog("SetCog").add_tip(interaction, description, source, colors)
-        await interaction.followup.send(view=Layout.from_result(msg, result, interaction.user.id, description),
+            tip = await view.bot.get_cog("SetCog").random_tip(interaction, source, colors)
+        await interaction.followup.send(view=Layout.from_result(msg, result, interaction.user.id, description, tip=tip),
                                         ephemeral=True)
         logger.info("%s[%s] applied %s color %s", interaction.user.name, interaction.locale, source, label)
     except Exception as e:
         logger.warning("%s[%s] failed to apply %s color: %r", interaction.user.name, interaction.locale, source, e)
         try:
-            await interaction.followup.send(error_description(msg, e), ephemeral=True)
+            await interaction.followup.send(view=GlobalLayout(msg, error_description(msg, e), view.docs_page), ephemeral=True)
         except discord.HTTPException:
             pass
 
@@ -348,9 +348,10 @@ class ConfirmationView(discord.ui.LayoutView):
     gets Lighter/Darker buttons that re-render the preview; ``colors`` then holds the final choice.
     """
 
-    def __init__(self, author_id, text, color=discord.Color.default(), image_url=None,
+    def __init__(self, messages: dict, author_id, text, color=discord.Color.default(), image_url=None,
                  colors: Optional[Colors] = None, render=None):
         super().__init__(timeout=60)
+        self.msg = messages
         self.author_id = author_id
         self.value = None
         self.colors = colors
@@ -390,8 +391,7 @@ class ConfirmationView(discord.ui.LayoutView):
 
     def _make_adjust(self, delta: float):
         async def _adjust(interaction: discord.Interaction):
-            if interaction.user.id != self.author_id:
-                await interaction.response.send_message("This is not your confirmation.", ephemeral=True)
+            if await reject_other_user(interaction, self.msg, self.author_id):
                 return
             primary, secondary, _ = self.colors
             self.colors = (adjust_lightness(primary, delta),
@@ -407,11 +407,7 @@ class ConfirmationView(discord.ui.LayoutView):
         await self._resolve(interaction, False)
 
     async def _resolve(self, interaction: discord.Interaction, value: bool):
-        if interaction.user.id != self.author_id:
-            try:
-                await interaction.response.send_message("This is not your confirmation.", ephemeral=True)
-            except discord.HTTPException:
-                pass
+        if await reject_other_user(interaction, self.msg, self.author_id):
             return
 
         if self.value is not None:

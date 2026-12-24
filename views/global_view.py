@@ -1,4 +1,5 @@
 import logging
+import re
 
 import discord
 
@@ -65,14 +66,45 @@ def make_docs_button(page: str = "", label: str = "See documentation") -> discor
     )
 
 
+def make_color_button(number: int, secondary: int | None = None, tertiary: int | None = None) -> discord.ui.Button:
+    """Numbered button that sets a color: a brush for a solid one, a roller for a gradient, sparkles for holographic."""
+    if secondary is None:
+        return discord.ui.Button(label=str(number), emoji="<a:brush:1585635302993567927>", style=discord.ButtonStyle.secondary)
+    emoji = "<a:gradient:1585626343809360027>" if tertiary is None else "<a:holo:1585626350692339834>"
+    return discord.ui.Button(label=str(number), emoji=emoji, style=discord.ButtonStyle.primary)
+
+
+def add_text(container: discord.ui.Container, text: str, maxsplit: int = 0) -> list[discord.ui.Item]:
+    """Add ``text`` with a separator at every blank line and return the added items.
+
+    The first part is the main message, so the hints, warnings and details after it stay visually apart.
+    ``maxsplit`` limits the number of separators (0 = no limit).
+    """
+    first, *rest = re.split(r"\n\s*\n", text.strip(), maxsplit=maxsplit)
+    items = [discord.ui.TextDisplay(first)]
+    for part in rest:
+        items += [discord.ui.Separator(spacing=discord.SeparatorSpacing.small), discord.ui.TextDisplay(part)]
+    for item in items:
+        container.add_item(item)
+    return items
+
+
+def add_tip(container: discord.ui.Container, tip: str) -> None:
+    """Add a tip at the end of the container, below the buttons."""
+    if tip:
+        container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+        container.add_item(discord.ui.TextDisplay(tip))
+
+
 class GlobalLayout(discord.ui.LayoutView):
-    """Info or error message with documentation and invite buttons."""
+    """Info or error message with documentation and invite buttons, and an optional tip below them."""
 
     def __init__(
         self,
         messages: dict,
         description: str = "",
         docs_page: str = "",
+        tip: str = "",
     ):
         super().__init__()
         self.msg = messages
@@ -80,12 +112,25 @@ class GlobalLayout(discord.ui.LayoutView):
         self.docs_page = docs_page
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
-        container.add_item(discord.ui.TextDisplay(self.description))
+        add_text(container, self.description)
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.large))
         container.add_item(
             discord.ui.ActionRow(make_docs_button(self.docs_page), make_invite_button())
         )
+        add_tip(container, tip)
         self.add_item(container)
+
+
+async def reject_other_user(interaction: discord.Interaction, messages: dict, author_id: int | None,
+                            key: str = "revert_not_author") -> bool:
+    """Answer someone other than the author and return True; return False for the author (None = anyone may use it)."""
+    if author_id is None or interaction.user.id == author_id:
+        return False
+    try:
+        await interaction.response.send_message(view=GlobalLayout(messages, messages[key]), ephemeral=True)
+    except discord.HTTPException:
+        pass
+    return True
 
 
 class VoteLayout(discord.ui.LayoutView):
@@ -94,7 +139,7 @@ class VoteLayout(discord.ui.LayoutView):
     def __init__(self, messages: dict, description: str = "", docs_page: str = ""):
         super().__init__()
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
-        container.add_item(discord.ui.TextDisplay(description))
+        add_text(container, description)
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.large))
         container.add_item(discord.ui.ActionRow(make_vote_button(), make_docs_button(docs_page)))
         self.add_item(container)

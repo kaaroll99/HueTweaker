@@ -36,8 +36,8 @@ class FavoritesCog(BaseCog):
             colors, _ = await parse_color_pair(interaction, self.db, color, secondary_color)
             key = await add_favorite(self.db, interaction.user.id, colors)
             description = self.msg[key].format(format_colors_label(*colors))
-            description = await self.add_tip(interaction, description, "favorites add", colors)
-            await self.respond(interaction, GlobalLayout(self.msg, description, DOCS_ADD))
+            tip = await self.random_tip(interaction, "favorites add", colors)
+            await self.respond(interaction, GlobalLayout(self.msg, description, DOCS_ADD, tip))
 
         except ValueError as e:
             await self.respond(interaction, GlobalLayout(self.msg, self.input_error(e), DOCS_ADD))

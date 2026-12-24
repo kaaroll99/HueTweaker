@@ -109,6 +109,7 @@ class SetCog(BaseCog):
 
             file = render(colors)
             confirmation = ConfirmationView(
+                self.msg,
                 member.id,
                 self.msg['confirm_color'],
                 discord.Color(primary_val),
@@ -121,11 +122,11 @@ class SetCog(BaseCog):
 
             if confirmation.value is None:
                 await self.respond(interaction, GlobalLayout(
-                    self.msg, await self.add_tip(interaction, self.msg['timeout'], command_name), docs_page))
+                    self.msg, self.msg['timeout'], docs_page, await self.random_tip(interaction, command_name)))
                 return
             if confirmation.value is False:
                 await self.respond(interaction, GlobalLayout(
-                    self.msg, await self.add_tip(interaction, self.msg['cancelled'], command_name), docs_page))
+                    self.msg, self.msg['cancelled'], docs_page, await self.random_tip(interaction, command_name)))
                 return
             # Again: menus have no cooldown, so several previews can be open when the last free use is spent.
             blocked = await self._access_gate(interaction, command_name, secondary_val, docs_page)
@@ -140,6 +141,7 @@ class SetCog(BaseCog):
             result = await apply_color_role(guild, member, primary_val, secondary_val, self.db, bot_user.id,
                                             tertiary_val=tertiary_val)
 
+            tip = ""
             if not result.changed:
                 description = self.msg['color_same']
             else:
@@ -149,13 +151,15 @@ class SetCog(BaseCog):
                 template = self.msg['color_set_black'] if is_black else self.msg['color_set']
                 warning = await hidden_warning(self.db, self.msg, member, result)
                 description = template.format(label)
-                notice = warning or await self._limit_tip(interaction, secondary_val)
-                description = description + notice if notice else await self.add_tip(
-                    interaction, description, command_name, colors)
+                if warning:
+                    description = f"{description.rstrip()}\n\n{warning}"
+                else:
+                    tip = (await self._limit_tip(interaction, secondary_val)
+                           or await self.random_tip(interaction, command_name, colors))
                 await update_history(self.db, member.id, guild.id, *colors)
                 recorder.color(interaction, command_name, colors)
 
-            view = Layout.from_result(self.msg, result, member.id, description)
+            view = Layout.from_result(self.msg, result, member.id, description, tip=tip)
             await self.respond(interaction, view)
 
         except ValueError as e:

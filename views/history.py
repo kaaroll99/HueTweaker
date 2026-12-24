@@ -1,7 +1,7 @@
 import discord
 
 from constants import ACCENT_COLOR, BANNER_URL
-from views.global_view import make_docs_button, make_invite_button
+from views.global_view import add_text, make_color_button, make_docs_button, make_invite_button
 from views.set import apply_from_button
 
 
@@ -18,7 +18,7 @@ class HistoryView(discord.ui.LayoutView):
         self.author_id = author_id
 
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
-        container.add_item(discord.ui.TextDisplay(self.description))
+        add_text(container, self.description)
 
         gallery = discord.ui.MediaGallery()
         if self.file:
@@ -32,7 +32,7 @@ class HistoryView(discord.ui.LayoutView):
         if self.colors:
             buttons = []
             for i, colors in enumerate(self.colors, start=1):
-                button = discord.ui.Button(label=str(i), style=discord.ButtonStyle.secondary)
+                button = make_color_button(i, *colors[1:])
                 button.callback = self._make_restore_callback(*colors)
                 buttons.append(button)
             container.add_item(discord.ui.ActionRow(*buttons))
