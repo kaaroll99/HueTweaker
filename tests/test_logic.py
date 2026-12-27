@@ -110,19 +110,54 @@ def test_color_book_groups_fit_a_dropdown():
             assert parse_static_style(name.lower())[0] == (colors if colors[0] else (1, None, None))
 
 
-def test_images_are_sharp_and_transparent():
+def test_image_sizes_and_transparency():
+    from io import BytesIO
+    from PIL import Image
+    from views.colors import _group_png, book_groups
+
     red, white = 0xFF0000, 0xFFFFFF
     long_nick = ColorUtils.generate_preview_image("W" * 32, red)
-    images = [ColorUtils.generate_preview_image("nick", red), long_nick,
-              ColorUtils.generate_preview_image(" ", red),
-              ColorUtils.generate_color_list_image("nick", [red, (red, white)]),
+    previews = [ColorUtils.generate_preview_image("nick", red), ColorUtils.generate_preview_image(" ", red)]
+    images = [ColorUtils.generate_color_list_image("nick", [red, (red, white)]),
               ColorUtils.generate_color_book_image([("Red", red)]),
               ColorUtils.generate_preset_book_image([("Red", (red, white, None))])]
-    for image in images:
-        assert image.width >= 1440 and image.getpixel((0, 0))[3] == 0
+    assert {image.width for image in [*previews, *images]} == {414}
+    assert all(image.getpixel((0, 0))[3] == 0 for image in [*previews, long_nick, *images])
+    # Discord shrinks an image wider than the message, and its text with it
+    assert all(Image.open(BytesIO(_group_png(group))).width <= 550 for group in book_groups())
     assert long_nick.getbbox()[2] < long_nick.width  # not cut off
     # glyph edges keep the full color, only their alpha changes
-    assert {color[:3] for _, color in images[0].getcolors() if color[3]} == {(255, 0, 0)}
+    solid = ColorUtils.generate_color_list_image("nick", [red])
+    assert all(r > 250 and g < 5 and b < 5 for _, (r, g, b, alpha) in solid.getcolors() if alpha > 40)
+
+
+def test_preview_avatar():
+    from io import BytesIO
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    import discord
+    from PIL import Image
+    from cogs.set import SetCog
+
+    png = BytesIO()
+    Image.new("RGB", (128, 128), (0, 0, 255)).save(png, format="PNG")
+
+    def fetch(**cdn):
+        state = SimpleNamespace(http=SimpleNamespace(get_from_cdn=AsyncMock(**cdn)))
+        asset = discord.Asset(state, url="https://cdn.discordapp.com/avatars/1/a_x.gif?size=1024", key="a_x", animated=True)
+        member = SimpleNamespace(id=1, name="nick", display_avatar=asset)
+        return asyncio.run(SetCog._round_avatar(member)), state.http.get_from_cdn
+
+    avatar, get = fetch(return_value=png.getvalue())
+    get.assert_awaited_once_with("https://cdn.discordapp.com/avatars/1/a_x.png?size=64")  # small and static
+    middle = avatar.width // 2
+    assert avatar.getpixel((0, 0))[3] == 0 and avatar.getpixel((middle, middle)) == (0, 0, 255, 255)
+    image = ColorUtils.generate_preview_image("W" * 32, 0xFF0000, avatar=avatar)
+    assert image.getbbox()[2] < image.width  # a long nick still fits next to it
+
+    for cdn in ({"side_effect": TimeoutError()}, {"side_effect": discord.DiscordException()}, {"return_value": b"broken"}):
+        assert fetch(**cdn)[0] is None
 
 
 def test_find_colors():
@@ -311,6 +346,8 @@ def test_dev_messages_previews():
             texts = [item.content for item in view.walk_children() if isinstance(item, discord.ui.TextDisplay)]
             assert not any("{" in text for text in texts)  # every placeholder is filled
         assert 0 < len(preview_messages(bot, member, commands, "force")) < len(sent)
+        images = preview_messages(bot, member, commands, images=True)
+        assert [files[0].filename for _, files in images] == [files[0].filename for _, files in sent if files]
 
         # A blocked view answers with the notice and never reaches the real callback (here: deleting all roles).
         purge = preview_messages(bot, member, commands, "purge_confirm")[0][0]

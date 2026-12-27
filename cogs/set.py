@@ -1,10 +1,13 @@
+import asyncio
 import logging
 import time
 from typing import Optional
 
+import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands
+from PIL import Image
 
 from analytics.recorder import recorder
 from cogs._base import BaseCog, preset_choices
@@ -63,6 +66,17 @@ class SetCog(BaseCog):
     async def holographic(self, interaction: discord.Interaction) -> None:
         await self._apply_color(interaction, "holographic", "holographic", None)
 
+    @staticmethod
+    async def _round_avatar(member: discord.Member) -> Optional[Image.Image]:
+        """Return the member's avatar for the preview, or None: a failed download must not block the color."""
+        try:
+            # format, not static_format, also makes an animated avatar static; default avatars exist only as png.
+            asset = member.display_avatar.replace(size=64, format="png")
+            return ColorUtils.round_avatar(await asyncio.wait_for(asset.read(), timeout=3))
+        except (discord.DiscordException, aiohttp.ClientError, OSError) as e:  # OSError: timeout or a broken image
+            logger.warning("%s[%s] avatar left out of the preview: %r", member.name, member.id, e)
+            return None
+
     async def _apply_color(
         self,
         interaction: discord.Interaction,
@@ -103,8 +117,10 @@ class SetCog(BaseCog):
                 logger.info("%s[%s] issued bot command: /%s (blocked: gradients unavailable or vote required)", interaction.user.name, interaction.user.id, command_name)
                 return
 
+            avatar = await self._round_avatar(member)
+
             def render(preview_colors) -> discord.File:
-                image = ColorUtils.generate_preview_image(member.display_name, *preview_colors)
+                image = ColorUtils.generate_preview_image(member.display_name, *preview_colors, avatar=avatar)
                 return discord.File(fp=ColorUtils.to_bytes(image), filename="color_preview.png")
 
             file = render(colors)

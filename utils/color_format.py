@@ -6,7 +6,7 @@ from functools import lru_cache
 from io import BytesIO
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 from colormath.color_conversions import convert_color
 from colormath.color_objects import sRGBColor, CMYKColor, HSLColor, LabColor
 
@@ -48,10 +48,12 @@ def _load_css_lab_cache() -> dict[str, np.ndarray]:
     return result
 
 
-# Discord shows an image at its pixel size, or shrinks it to the message (about 600 px wide). Drawing at 3x is sharp
-# on dense screens; the canvas width sets the text size: wider makes it tiny on phones, narrower huge on desktop.
+# Images are drawn at 3x and saved at 1.15x (``_finish``). Discord shows an image at its pixel size and shrinks one
+# wider than the message (about 570 px on desktop, 290 on phones), so the saved scale sets the text size on desktop
+# and the width the size on phones: keep images as narrow as their content allows.
 _SCALE = 3
-_MIN_WIDTH = 480 * _SCALE
+_SAVED_SCALE = 1.15
+_MIN_WIDTH = 360 * _SCALE
 
 
 @lru_cache(maxsize=1)
@@ -212,6 +214,12 @@ def _paint_text(image: Image.Image, xy: tuple[float, float], text: str, font, st
     # Full color with the mask as alpha: drawing straight on a transparent image darkens the glyph edges.
     layer.putalpha(mask)
     image.alpha_composite(layer, (int(xy[0]) + left, int(xy[1]) + top))
+
+
+def _finish(image: Image.Image) -> Image.Image:
+    """Scale a drawn image down to the size it is sent in."""
+    ratio = _SAVED_SCALE / _SCALE
+    return image.resize((round(image.width * ratio), round(image.height * ratio)), Image.Resampling.LANCZOS)
 
 
 def dominant_colors(image_bytes: bytes, count: int = 5, min_distance: float = 20.0) -> list[int]:
@@ -419,22 +427,28 @@ class ColorUtils:
         image = Image.new('RGBA', (width, height), (0, 0, 0, 0))
         for i, (line, line_stops) in enumerate(zip(lines, stops)):
             _paint_text(image, (padding * 1.5, padding + i * line_height), line, font, line_stops)
-        return image
+        return _finish(image)
 
     @staticmethod
     def generate_color_book_image(entries: list[tuple[str, int]]):
-        """Render ``(name, color)`` rows with swatches and HEX codes, in two columns above 12 rows."""
+        """Render ``(name, color)`` rows with swatches and HEX codes.
+
+        Above 12 rows there are two columns with the HEX code below the name: next to it, the image
+        would be wider than a message and Discord would shrink the text.
+        """
         font = _get_font()
 
-        padding, line_height, swatch, gap = 14 * _SCALE, 32 * _SCALE, 22 * _SCALE, 10 * _SCALE
         rows = [(name, f"{color:06X}") for name, color in entries]
         columns = 1 if len(rows) <= 12 else 2
+        padding, gap = 14 * _SCALE, 10 * _SCALE
+        line_height, swatch, swatch_top = (v * _SCALE for v in ((32, 22, 0) if columns == 1 else (46, 36, 4)))
         per_column = -(-len(rows) // columns)
 
         measure = ImageDraw.Draw(Image.new('RGBA', (1, 1)))
         name_width = max((measure.textlength(name, font=font) for name, _ in rows), default=0)
         hex_width = measure.textlength("#DDDDDD", font=font)
-        column_width = int(swatch + gap + name_width + padding + hex_width + padding * 1.5)
+        hex_x, hex_y = (name_width + padding, 0) if columns == 1 else (0, 20 * _SCALE)
+        column_width = int(swatch + gap + max(name_width, hex_x + hex_width) + padding * 1.5)
 
         width = max(_MIN_WIDTH, columns * column_width + padding // 2)
         height = padding * 2 + per_column * line_height
@@ -446,12 +460,12 @@ class ColorUtils:
             y = padding + (i % per_column) * line_height + 2 * _SCALE
             fill = _int_to_rgb(int(hex_value, 16))
 
-            draw.rounded_rectangle((x, y, x + swatch, y + swatch), radius=5 * _SCALE, fill=fill,
+            draw.rounded_rectangle((x, y + swatch_top, x + swatch, y + swatch_top + swatch), radius=5 * _SCALE, fill=fill,
                                    outline=_NEUTRAL_TEXT, width=_SCALE)
             readable = _contrast_ratio(fill, _DARK_THEME) >= _MIN_READABLE_CONTRAST
             _paint_text(image, (x + swatch + gap, y), name, font, [fill if readable else _NEUTRAL_TEXT])
-            _paint_text(image, (x + swatch + gap + name_width + padding, y), f"#{hex_value}", font, [_NEUTRAL_TEXT])
-        return image
+            _paint_text(image, (x + swatch + gap + hex_x, y + hex_y), f"#{hex_value}", font, [_NEUTRAL_TEXT])
+        return _finish(image)
 
     @staticmethod
     def generate_preset_book_image(entries: list[tuple[str, Colors]]):
@@ -475,19 +489,38 @@ class ColorUtils:
             y = padding + i * line_height + 2 * _SCALE
             _paint_text(image, (padding, y), name, font, stops)
             _paint_text(image, (padding + name_width + gap, y), codes, font, [_NEUTRAL_TEXT])
-        return image
+        return _finish(image)
 
     @staticmethod
-    def generate_preview_image(text, color_int, secondary_color_int=None, tertiary_color_int=None):
+    def round_avatar(data: bytes) -> Image.Image:
+        """Return avatar bytes as a round picture, ready for ``generate_preview_image``."""
+        size = 36 * _SCALE
+        with Image.open(BytesIO(data)) as source:
+            avatar = source.convert('RGBA').resize((size, size), Image.Resampling.LANCZOS)
+        # Pillow draws hard edges, so the circle is drawn 4x larger and scaled down.
+        circle = Image.new('L', (size * 4, size * 4), 0)
+        ImageDraw.Draw(circle).ellipse((0, 0, size * 4 - 1, size * 4 - 1), fill=255)
+        circle = circle.resize((size, size), Image.Resampling.LANCZOS)
+        avatar.putalpha(ImageChops.multiply(avatar.getchannel('A'), circle))
+        return avatar
+
+    @staticmethod
+    def generate_preview_image(text, color_int, secondary_color_int=None, tertiary_color_int=None, avatar=None):
+        """Render a nickname in its colors, next to ``avatar`` (from ``round_avatar``) when given."""
         font = _get_font()
 
         padding = 10 * _SCALE
         line_height = 30 * _SCALE
-        width = max(_MIN_WIDTH, int(font.getlength(text) + padding * 3))
+        left = int(padding * 1.5)
+        text_left = left + avatar.width + padding if avatar else left
+        width = max(_MIN_WIDTH, int(text_left + font.getlength(text) + left))
         image = Image.new('RGBA', (width, line_height + padding * 2), (0, 0, 0, 0))
-        _paint_text(image, (padding * 1.5, padding), text, font,
+        if avatar:
+            image.alpha_composite(avatar, (left, (image.height - avatar.height) // 2))
+        # 3 px lower than the line starts: this centers the letters on the image and the avatar.
+        _paint_text(image, (text_left, padding + 3 * _SCALE), text, font,
                     _color_stops(color_int, secondary_color_int, tertiary_color_int))
-        return image
+        return _finish(image)
 
     @staticmethod
     def __find_similar_colors(rgb_color: sRGBColor, threshold: float = SIMILAR_COLOR_THRESHOLD):
