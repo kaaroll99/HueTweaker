@@ -1,6 +1,6 @@
 import discord
 
-from constants import ACCENT_COLOR, BANNER_URL
+from constants import ACCENT_COLOR
 from views.global_view import add_text, make_color_button, make_docs_button, make_invite_button
 from views.set import apply_from_button
 
@@ -20,12 +20,10 @@ class HistoryView(discord.ui.LayoutView):
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
         add_text(container, self.description)
 
-        gallery = discord.ui.MediaGallery()
         if self.file:
+            gallery = discord.ui.MediaGallery()
             gallery.add_item(media="attachment://" + self.file.filename)
-        else:
-            gallery.add_item(media=BANNER_URL)
-        container.add_item(gallery)
+            container.add_item(gallery)
 
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
 

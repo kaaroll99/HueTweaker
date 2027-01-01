@@ -4,7 +4,6 @@ DEV_GUILD_ID = 1135688599917056160
 ACCENT_COLOR = 0x6758C4  # the logo ground's violet, lightened to stay visible on the dark theme
 
 DOCS_BASE_URL = "https://huetweaker.gitbook.io/docs"
-BANNER_URL = "https://i.imgur.com/rXe4MHa.png"
 INVITE_URL = (
     f"https://discord.com/api/oauth2/authorize"
     f"?client_id={BOT_ID}&permissions=1099981745184&scope=bot"

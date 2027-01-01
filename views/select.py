@@ -1,6 +1,6 @@
 import discord
 
-from constants import ACCENT_COLOR, BANNER_URL
+from constants import ACCENT_COLOR
 from utils.color_format import Colors, format_colors_label
 from views.global_view import make_docs_button, make_invite_button, style_emoji
 from views.set import apply_from_button
@@ -44,12 +44,10 @@ class SelectView(discord.ui.LayoutView):
         container = discord.ui.Container(accent_colour=discord.Color(ACCENT_COLOR))
         container.add_item(discord.ui.TextDisplay(f"### {self.description}"))
 
-        gallery = discord.ui.MediaGallery()
         if self.file:
+            gallery = discord.ui.MediaGallery()
             gallery.add_item(media="attachment://" + self.file.filename)
-        else:
-            gallery.add_item(media=BANNER_URL)
-        container.add_item(gallery)
+            container.add_item(gallery)
 
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         container.add_item(ColorSelect(color_options))

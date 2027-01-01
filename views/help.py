@@ -3,7 +3,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from constants import ACCENT_COLOR, BANNER_URL, DOCS_BASE_URL, SUPPORT_SERVER_URL
+from constants import ACCENT_COLOR, DOCS_BASE_URL, SUPPORT_SERVER_URL
 from views.global_view import GlobalLayout, add_text, make_invite_button
 
 logger = logging.getLogger(__name__)
@@ -78,10 +78,6 @@ class HelpView(discord.ui.LayoutView):
                 url=f"{DOCS_BASE_URL}/commands/{self.docs_key}",
             )
             container.add_item(discord.ui.ActionRow(docs_button_body))
-
-        gallery = discord.ui.MediaGallery()
-        gallery.add_item(media=BANNER_URL)
-        container.add_item(gallery)
 
         container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
         container.add_item(HelpSelect(help_data, messages))
